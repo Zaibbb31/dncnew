@@ -17,9 +17,9 @@ const caveat = Caveat({
 });
 
 export const metadata: Metadata = {
-  title: "We Flash Your Business — Digital Studio",
+  title: "DesignnCode Studio — Where Brands Come Alive",
   description:
-    "Websites that will wow your target audience and generate predictable inquiries.",
+    "We craft unforgettable digital experiences, motion-first websites, and bold brand identities that make people feel something—and act on it.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

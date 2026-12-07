@@ -18,28 +18,27 @@ const BLOG_POSTS: BlogPost[] = [
   {
     id: "brand-converting",
     date: "12 JAN 2025",
-    title: "WHY YOUR BRAND ISN'T CONVERTING (AND HOW TO FIX IT)",
+    title: "WHY PEOPLE LEAVE YOUR SITE IN 3 SECONDS (AND HOW TO MAKE THEM STAY)",
     excerpt:
-      "Most brands don't have a visibility problem. They have a clarity problem. When a potential client lands on your page...",
+      "Your visitors aren't looking for more features—they're looking for a feeling. When a page speaks with clarity and soul, everything clicks...",
     image: "/hero.jpg",
     imageClassName: "object-center",
   },
   {
     id: "designing-slower",
     date: "28 JAN 2025",
-    title: "THE CASE FOR DESIGNING SLOWER",
+    title: "THE QUIET POWER OF SLOWING DOWN TO MAKE SOMETHING REAL",
     excerpt:
-      "There is enormous pressure in the creative industry to move fast. Clients want quick turnarounds, yet lasting systems take space...",
+      "Everyone is racing to ship faster. But the work people remember five years later was never rushed—it was cared for in every micro-detail...",
     image: "/herobg.jpg",
     imageClassName: "object-center",
   },
   {
     id: "african-design-aesthetics",
     date: "10 FEB 2025",
-    title:
-      "WHAT AFRICAN DESIGN AESTHETICS ARE TEACHING THE GLOBAL CREATIVE INDUSTRY",
+    title: "WHEN MOTION FEELS LIKE BREATHING, NOT A GIMMICK",
     excerpt:
-      "For too long, African visual culture was treated as an influence to be borrowed rather than a tradition to build from...",
+      "Great animation doesn't shout 'look at me.' It guides your eye, softens the edges, and turns a cold screen into a living conversation...",
     image: "/hero.jpg",
     imageClassName: "object-top brightness-95 contrast-105",
   },
@@ -58,7 +57,7 @@ export default function BlogsSection() {
             <h2 className="text-[clamp(2.1rem,4.4vw,3.6rem)] leading-[0.95] font-semibold tracking-[-0.035em] text-slate-950 uppercase">
               <BlurText
                 as="span"
-                text="INSIGHTS FROM"
+                text="NOTES FROM"
                 effect="blur"
                 animateBy="words"
                 direction="top"
@@ -71,7 +70,7 @@ export default function BlogsSection() {
               />
               <BlurText
                 as="span"
-                text="OUR STUDIO"
+                text="THE LATE NIGHTS"
                 effect="blur"
                 animateBy="words"
                 direction="top"
@@ -84,8 +83,8 @@ export default function BlogsSection() {
               />
             </h2>
             <p className="mt-4 max-w-sm text-sm leading-relaxed text-slate-600 sm:text-[15px]">
-              We spill the tea, share the process, and occasionally roast bad
-              design.
+              Honest lessons, behind-the-scenes obsession, and love letters to
+              craft that actually moves people.
             </p>
           </div>
 
@@ -93,7 +92,7 @@ export default function BlogsSection() {
             href="#insights"
             className="group inline-flex w-fit items-center gap-4 rounded-lg bg-[#F3F1EC] py-1.5 pr-1.5 pl-4 text-xs font-semibold tracking-[0.08em] text-slate-950 uppercase transition-colors hover:bg-[#EAE6DD]"
           >
-            <span>LATEST INSIGHTS</span>
+            <span>READ THE JOURNAL</span>
             <span className="flex h-9 w-9 items-center justify-center rounded-md bg-[#111315] text-white transition-transform duration-300 group-hover:translate-x-0.5">
               <HugeiconsIcon
                 icon={ArrowRight02Icon}

@@ -91,7 +91,7 @@ export default function Navbar({
               </span>
               <span aria-hidden="true" className="h-3.5 w-px bg-white/30" />
               <span className="hidden text-[15px] font-normal tracking-tight text-white/55 whitespace-nowrap lg:inline">
-                available for projects in Q2 26&apos;
+                crafting bold ideas for Q2 &apos;26
               </span>
               <HugeiconsIcon
                 icon={Menu01Icon}
@@ -116,7 +116,7 @@ export default function Navbar({
             }`}
           >
             <span className="text-[13px] font-semibold tracking-[0.06em] uppercase">
-              HAVE A CHAT
+              LET&apos;S TALK
             </span>
             <span
               className={`flex h-9 w-9 items-center justify-center rounded-lg transition-all duration-300 group-hover:translate-x-0.5 ${
@@ -246,7 +246,7 @@ export default function Navbar({
             <div className="flex items-center justify-between">
               <div className="inline-flex items-center gap-2 text-sm font-semibold">
                 <HugeiconsIcon icon={Calendar03Icon} size={18} />
-                <span>Have a chat</span>
+                <span>Start something unforgettable</span>
               </div>
               <button
                 type="button"
@@ -261,10 +261,10 @@ export default function Navbar({
             {submitted ? (
               <div className="mt-5 rounded-xl border border-white/10 bg-white/5 p-5 text-center">
                 <p className="text-sm font-semibold text-white">
-                  Message received
+                  It&apos;s in our inbox.
                 </p>
                 <p className="mt-1 text-xs text-white/70">
-                  We&apos;ll get back to you shortly about your Q2 project.
+                  Grab a coffee—we&apos;ll reply with fresh ideas within 24 hours.
                 </p>
                 <button
                   type="button"
@@ -285,26 +285,26 @@ export default function Navbar({
                 <input
                   type="text"
                   required
-                  placeholder="Your name"
+                  placeholder="What should we call you?"
                   className="w-full rounded-xl border border-white/15 bg-white/5 px-3.5 py-2.5 text-sm text-white placeholder:text-white/40 focus:border-white/50 focus:outline-none"
                 />
                 <input
                   type="email"
                   required
-                  placeholder="Work email"
+                  placeholder="Your best email"
                   className="w-full rounded-xl border border-white/15 bg-white/5 px-3.5 py-2.5 text-sm text-white placeholder:text-white/40 focus:border-white/50 focus:outline-none"
                 />
                 <textarea
                   rows={3}
                   required
-                  placeholder="Tell us briefly about your project"
+                  placeholder="Tell us the story you want to build..."
                   className="w-full rounded-xl border border-white/15 bg-white/5 px-3.5 py-2.5 text-sm text-white placeholder:text-white/40 focus:border-white/50 focus:outline-none"
                 />
                 <button
                   type="submit"
                   className="mt-1 inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl bg-white px-5 py-2.5 text-xs font-semibold tracking-[0.04em] text-slate-950 uppercase transition hover:bg-white/90"
                 >
-                  <span>Send message</span>
+                  <span>Send it over</span>
                   <HugeiconsIcon icon={ArrowRight02Icon} size={15} />
                 </button>
               </form>

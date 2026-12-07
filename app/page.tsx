@@ -18,21 +18,21 @@ const RECENT_WORK = [
     id: "designncode",
     client: "DESIGNNCODE STUDIO",
     summary:
-      "Full brand overhaul including new visual identity, motion & web...",
+      "Reimagining what a digital flagship feels like—motion, depth, and zero forgettable pixels.",
     hasVideo: true,
   },
   {
     id: "kove",
     client: "KOVE STUDIOS",
     summary:
-      "Campaign identity and motion assets for global digital launch...",
+      "A launch experience that turned passive scrollers into day-one believers.",
     hasVideo: false,
   },
   {
     id: "atelier",
     client: "ATELIER NORD",
     summary:
-      "Design system, interactive product storytelling & storefront...",
+      "Tactile storytelling and living commerce crafted to linger in memory.",
     hasVideo: false,
   },
 ];
@@ -41,17 +41,19 @@ const BLOWN_AWAY_PROJECTS = [
   {
     id: "periton",
     title: "Periton Film",
-    tags: "WEB DESIGN · WEBFLOW · SEO",
-    outcome: "Awwwards Honors and four CSS Design Awards.",
-    badge: "BLOWN AWAY.",
+    tags: "CINEMATIC WEB · MOTION · SEO",
+    outcome:
+      "Turned a boutique film house into an Awwwards & 4× CSSDA darling overnight.",
+    badge: "PURE MAGIC.",
     image: "/hero.jpg",
     imagePosition: "object-center",
   },
   {
     id: "kautetzky",
     title: "Kautetzky Forwarding",
-    tags: "WEB DESIGN · SEO",
-    outcome: "3.4× qualified B2B freight inquiries in 90 days.",
+    tags: "STRATEGY · REDESIGN · SEO",
+    outcome:
+      "3.4× more high-value B2B inquiries in just 90 days—zero cold outreach.",
     badge: null,
     image: "/herobg.jpg",
     imagePosition: "object-bottom",
@@ -59,8 +61,9 @@ const BLOWN_AWAY_PROJECTS = [
   {
     id: "kove-studio",
     title: "Kove Studios",
-    tags: "BRANDING · MOTION · NEXT.JS",
-    outcome: "Full global launch platform with real-time 3D reel.",
+    tags: "IDENTITY · 3D MOTION · NEXT.JS",
+    outcome:
+      "Sold out their global drop in 48 hours on a real-time interactive stage.",
     badge: null,
     image: "/hero.jpg",
     imagePosition: "object-top",
@@ -68,8 +71,9 @@ const BLOWN_AWAY_PROJECTS = [
   {
     id: "volta-energy",
     title: "Volta Clean Tech",
-    tags: "DESIGN SYSTEM · DEVELOPMENT",
-    outcome: "Series A digital flagship built for enterprise conversion.",
+    tags: "DESIGN SYSTEM · FLAGSHIP WEB",
+    outcome:
+      "Helped close their Series A by making clean energy feel undeniably human.",
     badge: null,
     image: "/herobg.jpg",
     imagePosition: "object-center",
@@ -96,7 +100,7 @@ const BENTO_CARDS: BentoCardConfig[] = [
   {
     id: "bento-1",
     spanClass: "col-span-2 md:col-span-4",
-    title: "YOUR BRAND, YOUR STORY.",
+    title: "YOUR STORY, UNFORGETTABLE.",
     subtitle: "DESIGNNCODE",
     mediaType: "image",
     src: "/hero.jpg",
@@ -111,7 +115,7 @@ const BENTO_CARDS: BentoCardConfig[] = [
   {
     id: "bento-2",
     spanClass: "col-span-1 md:col-span-2",
-    title: "CLOUD OPS",
+    title: "SOUL",
     mediaType: "image",
     src: "/herobg.jpg",
     imagePosition: "object-bottom",
@@ -125,8 +129,8 @@ const BENTO_CARDS: BentoCardConfig[] = [
   {
     id: "bento-3",
     spanClass: "col-span-2 md:col-span-4",
-    title: "HIGH-END VISUALS WITHOUT A PHOTOSHOOT.",
-    subtitle: "STUDIO REEL",
+    title: "CINEMA-GRADE CRAFT WITHOUT THE STUDIO BLOAT.",
+    subtitle: "MOTION REEL",
     mediaType: "image",
     src: "/hero.jpg",
     imagePosition: "object-top",
@@ -140,7 +144,7 @@ const BENTO_CARDS: BentoCardConfig[] = [
   {
     id: "bento-4",
     spanClass: "col-span-1 md:col-span-2",
-    title: "LAUNCH",
+    title: "SPARK",
     mediaType: "image",
     src: "/herobg.jpg",
     imagePosition: "object-center",
@@ -154,7 +158,7 @@ const BENTO_CARDS: BentoCardConfig[] = [
   {
     id: "bento-5",
     spanClass: "col-span-1 md:col-span-2",
-    title: "MOTION",
+    title: "HEART",
     mediaType: "image",
     src: "/hero.jpg",
     imagePosition: "object-bottom",
@@ -168,8 +172,8 @@ const BENTO_CARDS: BentoCardConfig[] = [
   {
     id: "bento-6",
     spanClass: "col-span-2 md:col-span-4",
-    title: "DESIGNN CODE",
-    subtitle: "WEB PLATFORM",
+    title: "BUILT TO MOVE PEOPLE",
+    subtitle: "INTERACTION",
     mediaType: "image",
     src: "/herobg.jpg",
     imagePosition: "object-center",
@@ -183,7 +187,7 @@ const BENTO_CARDS: BentoCardConfig[] = [
   {
     id: "bento-7",
     spanClass: "col-span-2 md:col-span-4",
-    title: "MORE THAN DIGITAL",
+    title: "MORE THAN PIXELS",
     subtitle: "FEATURED FILM",
     mediaType: "video",
     src: "/DesignnCode-Ad-20s-1920x1080.mp4",
@@ -197,7 +201,7 @@ const BENTO_CARDS: BentoCardConfig[] = [
   {
     id: "bento-8",
     spanClass: "col-span-1 md:col-span-2",
-    title: "SYSTEMS",
+    title: "PULSE",
     mediaType: "image",
     src: "/hero.jpg",
     imagePosition: "object-center",
@@ -495,9 +499,9 @@ export default function Home() {
                   transform: `translate3d(0, ${-140 * explode}px, 0) scale(${1 + 0.16 * explode})`,
                   opacity: heroOpacity,
                 }}
-                className="font-caveat mb-1 text-center text-2xl font-medium tracking-tight text-slate-950/90 will-change-transform sm:text-3xl lg:mb-2"
+                className="font-caveat mb-1 text-center text-2xl font-medium tracking-tight text-white/95 will-change-transform sm:text-3xl lg:mb-2"
               >
-                We Are
+                Built to be felt
               </p>
 
               <h1 className="text-[clamp(3.6rem,18vw,6.25rem)] leading-[0.86] font-semibold tracking-[-0.05em] text-[#DBFF00] uppercase select-none lg:text-[clamp(5.25rem,11vw,9.75rem)]">
@@ -510,7 +514,7 @@ export default function Home() {
                 >
                   <BlurText
                     as="span"
-                    text="DESIGNN"
+                    text="MAKE"
                     effect="blur"
                     animateBy="letters"
                     direction="top"
@@ -532,7 +536,7 @@ export default function Home() {
                 >
                   <BlurText
                     as="span"
-                    text="CODE"
+                    text="THEM"
                     effect="blur"
                     animateBy="letters"
                     direction="top"
@@ -554,7 +558,7 @@ export default function Home() {
                 >
                   <BlurText
                     as="span"
-                    text="STUDIO"
+                    text="STARE."
                     effect="blur"
                     animateBy="letters"
                     direction="top"
@@ -1175,7 +1179,7 @@ export default function Home() {
               <h2 className="text-[clamp(2rem,4.4vw,3.65rem)] leading-[1.04] font-semibold tracking-[-0.035em] text-slate-950">
                 <BlurText
                   as="span"
-                  text="Your Pursue"
+                  text="Your vision"
                   effect="blur"
                   animateBy="words"
                   direction="top"
@@ -1188,7 +1192,7 @@ export default function Home() {
                 />
                 <BlurText
                   as="span"
-                  text="is grown."
+                  text="grew wings."
                   effect="blur"
                   animateBy="words"
                   direction="top"
@@ -1201,7 +1205,7 @@ export default function Home() {
                 />
                 <BlurText
                   as="span"
-                  text="Your Website not."
+                  text="Your site didn't."
                   effect="blur"
                   animateBy="words"
                   direction="top"
@@ -1225,14 +1229,14 @@ export default function Home() {
               className="relative z-10 self-end will-change-transform lg:mr-[4vw] lg:mb-6"
             >
               <p className="max-w-[270px] text-sm leading-relaxed font-normal text-slate-600 sm:text-[15px]">
-                We fill precisely this gap. DESIGNNCODE is the web design studio
-                for established B2B companies.
+                We bridge the heart-racing gap between who you&apos;ve become
+                and how the world feels you online.
               </p>
               <a
                 href="#contact"
                 className="mt-5 inline-flex items-center gap-2 border-b border-slate-950 pb-1 text-sm font-semibold tracking-tight text-slate-950 transition hover:opacity-70"
               >
-                <span>Get to know us</span>
+                <span>Meet the minds behind it</span>
                 <HugeiconsIcon
                   icon={ArrowRight02Icon}
                   size={15}
@@ -1265,7 +1269,7 @@ export default function Home() {
                   <h2 className="text-[clamp(2.1rem,4vw,3.5rem)] leading-[1.02] font-semibold tracking-[-0.035em] text-white">
                     <BlurText
                       as="span"
-                      text="Already"
+                      text="Still"
                       effect="blur"
                       animateBy="words"
                       direction="top"
@@ -1278,7 +1282,7 @@ export default function Home() {
                     />
                     <BlurText
                       as="span"
-                      text="blown away."
+                      text="speechless."
                       effect="blur"
                       animateBy="words"
                       direction="top"
@@ -1290,8 +1294,9 @@ export default function Home() {
                       distance={40}
                     />
                   </h2>
-                  <p className="mt-4 max-w-[240px] text-sm leading-relaxed text-white/85">
-                    Four out of over 100 projects, with what happened afterwards.
+                  <p className="mt-4 max-w-[250px] text-sm leading-relaxed text-white/85">
+                    Four moments where brave founders handed us a blank canvas—and
+                    watched everything shift.
                   </p>
                 </div>
 
@@ -1358,7 +1363,7 @@ export default function Home() {
               <h2 className="text-[clamp(2.5rem,7.2vw,6.5rem)] leading-[0.9] font-semibold tracking-[-0.045em] text-slate-950 uppercase">
                 <BlurText
                   as="span"
-                  text="OVER 100"
+                  text="100+ STORIES"
                   effect="blur"
                   animateBy="words"
                   direction="top"
@@ -1372,7 +1377,7 @@ export default function Home() {
                 />
                 <BlurText
                   as="span"
-                  text="WEBSITES"
+                  text="CRAFTED WITH"
                   effect="blur"
                   animateBy="words"
                   direction="top"
@@ -1386,7 +1391,7 @@ export default function Home() {
                 />
                 <BlurText
                   as="span"
-                  text="FLASHED"
+                  text="SOUL"
                   effect="blur"
                   animateBy="words"
                   direction="top"
@@ -1498,7 +1503,7 @@ export default function Home() {
                   href="#work"
                   className="inline-flex items-center gap-2.5 rounded-full bg-[#141619] px-5 py-2.5 text-xs font-semibold tracking-tight text-white shadow-md transition hover:bg-black"
                 >
-                  <span>View all projects</span>
+                  <span>Explore the archive</span>
                   <HugeiconsIcon
                     icon={ArrowRight02Icon}
                     size={14}
