@@ -86,7 +86,7 @@ export default function Navbar({
               aria-label="Open menu"
               className="pointer-events-auto inline-flex cursor-pointer items-center gap-3.5 rounded-xl bg-[#1C1E20]/95 px-[18px] py-3 text-white shadow-[0_10px_28px_rgba(15,23,42,0.18)] backdrop-blur-md transition hover:bg-[#111315] active:scale-[0.98] lg:absolute lg:left-1/2 lg:-translate-x-1/2 lg:gap-4"
             >
-              <span className="text-[13px] font-bold tracking-[0.06em] uppercase sm:text-[14px]">
+              <span className="text-[13px] font-semibold tracking-[0.06em] uppercase sm:text-[14px]">
                 MENU
               </span>
               <span aria-hidden="true" className="h-3.5 w-px bg-white/30" />
@@ -145,7 +145,7 @@ export default function Navbar({
         >
           {/* Card Header */}
           <div className="flex items-center justify-end gap-3 lg:justify-between">
-            <span className="text-[12px] font-bold tracking-[0.04em] text-[#1A34F7] uppercase sm:text-[13px]">
+            <span className="text-[12px] font-semibold tracking-[0.04em] text-[#1A34F7] uppercase sm:text-[13px]">
               MENU
             </span>
             <span
@@ -176,7 +176,7 @@ export default function Navbar({
                     setChatOpen(true);
                   }
                 }}
-                className="block text-[28px] leading-[1.12] font-black tracking-[-0.035em] text-[#1A1A1A] uppercase transition hover:text-[#1A34F7] lg:text-[34px]"
+                className="block text-[28px] leading-[1.12] font-semibold tracking-[-0.035em] text-[#1A1A1A] uppercase transition hover:text-[#1A34F7] lg:text-[34px]"
               >
                 {item.label}
               </a>
@@ -185,7 +185,7 @@ export default function Navbar({
 
           {/* Footer: Live Time + Social Icons */}
           <div className="mt-12 flex items-center justify-between lg:mt-14">
-            <span className="text-xs font-bold tracking-tight text-[#1A34F7] uppercase lg:text-sm">
+            <span className="text-xs font-semibold tracking-tight text-[#1A34F7] uppercase lg:text-sm">
               {currentTime || " "}
             </span>
 

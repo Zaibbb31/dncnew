@@ -9,6 +9,9 @@ import {
   VolumeMute02Icon,
 } from "@hugeicons/core-free-icons";
 import Navbar from "./components/Navbar";
+import BlogsSection from "./components/BlogsSection";
+import Footer from "./components/Footer";
+import BlurText from "./components/BlurText";
 
 const TOOL_LOGOS = [
   { src: "/tools/1.svg", alt: "Tool 1" },
@@ -516,7 +519,7 @@ export default function Home() {
                 We Are
               </p>
 
-              <h1 className="text-[clamp(3.6rem,18vw,6.25rem)] leading-[0.86] font-black tracking-[-0.05em] text-[#DBFF00] uppercase select-none lg:text-[clamp(5.25rem,11vw,9.75rem)]">
+              <h1 className="text-[clamp(3.6rem,18vw,6.25rem)] leading-[0.86] font-semibold tracking-[-0.05em] text-[#DBFF00] uppercase select-none lg:text-[clamp(5.25rem,11vw,9.75rem)]">
                 <span
                   style={{
                     transform: `translate3d(${-80 * explode}px, ${-170 * explode}px, 0) rotate(${-7 * explode}deg) scale(${1 + 0.25 * explode})`,
@@ -524,7 +527,20 @@ export default function Home() {
                   }}
                   className="block will-change-transform"
                 >
-                  DESIGNN
+                  <BlurText
+                    as="span"
+                    text="DESIGNN"
+                    effect="blur"
+                    animateBy="letters"
+                    direction="top"
+                    staggerFrom="start"
+                    trigger="load"
+                    delay={55}
+                    stepDuration={0.35}
+                    blur={10}
+                    distance={40}
+                    className="justify-center"
+                  />
                 </span>
                 <span
                   style={{
@@ -533,7 +549,20 @@ export default function Home() {
                   }}
                   className="block will-change-transform"
                 >
-                  CODE
+                  <BlurText
+                    as="span"
+                    text="CODE"
+                    effect="blur"
+                    animateBy="letters"
+                    direction="top"
+                    staggerFrom="start"
+                    trigger="load"
+                    delay={65}
+                    stepDuration={0.35}
+                    blur={10}
+                    distance={40}
+                    className="justify-center"
+                  />
                 </span>
                 <span
                   style={{
@@ -542,7 +571,20 @@ export default function Home() {
                   }}
                   className="block will-change-transform"
                 >
-                  STUDIO
+                  <BlurText
+                    as="span"
+                    text="STUDIO"
+                    effect="blur"
+                    animateBy="letters"
+                    direction="top"
+                    staggerFrom="start"
+                    trigger="load"
+                    delay={75}
+                    stepDuration={0.35}
+                    blur={10}
+                    distance={40}
+                    className="justify-center"
+                  />
                 </span>
               </h1>
 
@@ -1219,10 +1261,46 @@ export default function Home() {
               }}
               className="relative z-10 max-w-xl will-change-transform"
             >
-              <h2 className="text-[clamp(2rem,4.4vw,3.65rem)] leading-[1.04] font-bold tracking-[-0.035em] text-slate-950">
-                <span className="block">Your Pursue</span>
-                <span className="block">is grown.</span>
-                <span className="block">Your Website not.</span>
+              <h2 className="text-[clamp(2rem,4.4vw,3.65rem)] leading-[1.04] font-semibold tracking-[-0.035em] text-slate-950">
+                <BlurText
+                  as="span"
+                  text="Your Pursue"
+                  effect="blur"
+                  animateBy="words"
+                  direction="top"
+                  staggerFrom="start"
+                  trigger="view"
+                  delay={120}
+                  stepDuration={0.35}
+                  blur={10}
+                  distance={40}
+                />
+                <BlurText
+                  as="span"
+                  text="is grown."
+                  effect="blur"
+                  animateBy="words"
+                  direction="top"
+                  staggerFrom="start"
+                  trigger="view"
+                  delay={160}
+                  stepDuration={0.35}
+                  blur={10}
+                  distance={40}
+                />
+                <BlurText
+                  as="span"
+                  text="Your Website not."
+                  effect="blur"
+                  animateBy="words"
+                  direction="top"
+                  staggerFrom="start"
+                  trigger="view"
+                  delay={200}
+                  stepDuration={0.35}
+                  blur={10}
+                  distance={40}
+                />
               </h2>
             </div>
 
@@ -1273,9 +1351,33 @@ export default function Home() {
               >
                 {/* Heading moves smoothly with the cards from right to left */}
                 <div className="w-[74vw] max-w-[300px] shrink-0 sm:w-[290px]">
-                  <h2 className="text-[clamp(2.1rem,4vw,3.5rem)] leading-[1.02] font-bold tracking-[-0.035em] text-white">
-                    <span className="block">Already</span>
-                    <span className="block">blown away.</span>
+                  <h2 className="text-[clamp(2.1rem,4vw,3.5rem)] leading-[1.02] font-semibold tracking-[-0.035em] text-white">
+                    <BlurText
+                      as="span"
+                      text="Already"
+                      effect="blur"
+                      animateBy="words"
+                      direction="top"
+                      staggerFrom="start"
+                      trigger="view"
+                      delay={150}
+                      stepDuration={0.35}
+                      blur={10}
+                      distance={40}
+                    />
+                    <BlurText
+                      as="span"
+                      text="blown away."
+                      effect="blur"
+                      animateBy="words"
+                      direction="top"
+                      staggerFrom="start"
+                      trigger="view"
+                      delay={200}
+                      stepDuration={0.35}
+                      blur={10}
+                      distance={40}
+                    />
                   </h2>
                   <p className="mt-4 max-w-[240px] text-sm leading-relaxed text-white/85">
                     Four out of over 100 projects, with what happened afterwards.
@@ -1342,10 +1444,49 @@ export default function Home() {
               }}
               className="pointer-events-none absolute inset-0 z-0 flex items-center justify-center px-6 text-center will-change-[transform,opacity]"
             >
-              <h2 className="text-[clamp(2.5rem,7.2vw,6.5rem)] leading-[0.9] font-black tracking-[-0.045em] text-slate-950 uppercase">
-                <span className="block">OVER 100</span>
-                <span className="block">WEBSITES</span>
-                <span className="block">FLASHED</span>
+              <h2 className="text-[clamp(2.5rem,7.2vw,6.5rem)] leading-[0.9] font-semibold tracking-[-0.045em] text-slate-950 uppercase">
+                <BlurText
+                  as="span"
+                  text="OVER 100"
+                  effect="blur"
+                  animateBy="words"
+                  direction="top"
+                  staggerFrom="start"
+                  trigger="view"
+                  delay={140}
+                  stepDuration={0.35}
+                  blur={10}
+                  distance={45}
+                  className="justify-center"
+                />
+                <BlurText
+                  as="span"
+                  text="WEBSITES"
+                  effect="blur"
+                  animateBy="words"
+                  direction="top"
+                  staggerFrom="start"
+                  trigger="view"
+                  delay={180}
+                  stepDuration={0.35}
+                  blur={10}
+                  distance={45}
+                  className="justify-center"
+                />
+                <BlurText
+                  as="span"
+                  text="FLASHED"
+                  effect="blur"
+                  animateBy="words"
+                  direction="top"
+                  staggerFrom="start"
+                  trigger="view"
+                  delay={220}
+                  stepDuration={0.35}
+                  blur={10}
+                  distance={45}
+                  className="justify-center"
+                />
               </h2>
             </div>
 
@@ -1357,10 +1498,12 @@ export default function Home() {
                     clamp((aboutProgress - card.startAt) / 0.19, 0, 1),
                   );
                   const orbitRad =
-                    ((card.orbitOffset + (1 - p) * 210) * Math.PI) / 180;
-                  const radius = (1 - p) * card.orbitRadius;
-                  const tx = Math.cos(orbitRad) * radius;
-                  const ty = Math.sin(orbitRad) * radius;
+                    ((card.orbitOffset + (1 - p) * 320) * Math.PI) / 180;
+                  const orbitScale = card.orbitRadius / 280;
+                  const rx = (1 - p) * metrics.vw * 0.48 * orbitScale;
+                  const ry = (1 - p) * metrics.vh * 0.46 * orbitScale;
+                  const tx = Math.cos(orbitRad) * rx;
+                  const ty = Math.sin(orbitRad) * ry;
                   const sc = 1 + card.fromScale * (1 - p);
                   const rot = card.fromRotate * (1 - p);
                   const blurPx = (1 - p) * 10;
@@ -1456,6 +1599,10 @@ export default function Home() {
           </div>
         </div>
       </section>
+
+      <BlogsSection />
+
+      <Footer />
     </main>
   );
 }
