@@ -454,11 +454,11 @@ export default function Home() {
           <div
             aria-hidden="true"
             style={{ opacity: bgSkyOpacity }}
-            className="pointer-events-none absolute inset-0 z-0 bg-sky-500 will-change-[opacity]"
+            className="pointer-events-none absolute inset-0 z-0 bg-slate-950 will-change-[opacity]"
           >
             <Image
-              src="/hero.jpg"
-              alt="Blue sky with bright clouds"
+              src="/pexels-marek-piwnicki-3907296-13327776.jpg"
+              alt="Hero background"
               fill
               preload
               sizes="100vw"
