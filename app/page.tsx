@@ -13,25 +13,6 @@ import BlogsSection from "./components/BlogsSection";
 import Footer from "./components/Footer";
 import BlurText from "./components/BlurText";
 
-const TOOL_LOGOS = [
-  { src: "/tools/1.svg", alt: "Tool 1" },
-  { src: "/tools/2.svg", alt: "Tool 2" },
-  { src: "/tools/3.svg", alt: "Tool 3" },
-  { src: "/tools/4.svg", alt: "Tool 4" },
-  { src: "/tools/5.svg", alt: "Tool 5" },
-  { src: "/tools/6.svg", alt: "Tool 6" },
-  { src: "/tools/7.svg", alt: "Tool 7" },
-  { src: "/tools/75.svg", alt: "Tool 75" },
-  { src: "/tools/76.svg", alt: "Tool 76" },
-  { src: "/tools/78.svg", alt: "Tool 78" },
-  { src: "/tools/79.svg", alt: "Tool 79" },
-  { src: "/tools/80.svg", alt: "Tool 80" },
-  { src: "/tools/81.svg", alt: "Tool 81" },
-  { src: "/tools/82.svg", alt: "Tool 82" },
-  { src: "/tools/Clip%20path%20group.svg", alt: "Razorpay" },
-  { src: "/tools/Group%2040.svg", alt: "Tool Partner" },
-];
-
 const RECENT_WORK = [
   {
     id: "designncode",
@@ -599,48 +580,13 @@ export default function Home() {
               </p>
             </div>
 
-            {/* MOBILE: Centered Revolving Tools Ring Arc */}
-            <div
-              aria-hidden="true"
-              style={{
-                transform: `translate3d(0, ${180 * explode}px, 0) scale(${1 + 0.25 * explode})`,
-                opacity: heroOpacity,
-              }}
-              className="brand-wheel-mask pointer-events-none relative mt-4 h-[195px] w-full max-w-[520px] overflow-hidden will-change-transform lg:hidden"
-            >
-              <div className="brand-wheel-spin absolute top-[24px] left-1/2 -ml-[280px] h-[560px] w-[560px] rounded-full">
-                {TOOL_LOGOS.map((tool, idx) => {
-                  const angle = (idx * 360) / TOOL_LOGOS.length;
-                  return (
-                    <span
-                      key={`mobile-tool-${tool.src}`}
-                      style={{
-                        transform: `translate(-50%, -50%) rotate(${angle}deg) translateY(-235px)`,
-                      }}
-                      className="absolute top-1/2 left-1/2 flex h-9 w-14 items-center justify-center rounded-full bg-white/90 px-2 py-1 shadow-sm ring-1 ring-white/70 backdrop-blur-sm"
-                    >
-                      <span className="relative block h-full w-full">
-                        <Image
-                          src={tool.src}
-                          alt={tool.alt}
-                          fill
-                          unoptimized
-                          className="object-contain"
-                        />
-                      </span>
-                    </span>
-                  );
-                })}
-              </div>
-            </div>
-
             {/* MOBILE: Centered Recent Work Button + Horizontal Card Strip */}
             <div
               style={{
                 transform: `translate3d(0, ${220 * explode}px, 0) scale(${1 + 0.15 * explode})`,
                 opacity: heroOpacity,
               }}
-              className="mt-2 flex w-full flex-col items-center will-change-transform lg:hidden"
+              className="mt-6 flex w-full flex-col items-center will-change-transform lg:hidden"
             >
               <button
                 type="button"
@@ -696,41 +642,6 @@ export default function Home() {
                     </span>
                   </button>
                 ))}
-              </div>
-            </div>
-
-            {/* DESKTOP: Bottom-Left Revolving Tools Ring */}
-            <div
-              aria-hidden="true"
-              style={{
-                transform: `translate3d(${-190 * explode}px, ${170 * explode}px, 0) scale(${1 + 0.35 * explode})`,
-                opacity: heroOpacity,
-              }}
-              className="pointer-events-none absolute -bottom-[240px] -left-[220px] hidden h-[560px] w-[560px] will-change-transform lg:block"
-            >
-              <div className="brand-wheel-spin relative h-full w-full rounded-full">
-                {TOOL_LOGOS.map((tool, idx) => {
-                  const angle = (idx * 360) / TOOL_LOGOS.length;
-                  return (
-                    <span
-                      key={`desktop-tool-${tool.src}`}
-                      style={{
-                        transform: `translate(-50%, -50%) rotate(${angle}deg) translateY(-225px)`,
-                      }}
-                      className="absolute top-1/2 left-1/2 flex h-11 w-[70px] items-center justify-center rounded-full bg-white/90 px-2.5 py-1.5 shadow-sm ring-1 ring-white/70 backdrop-blur-sm"
-                    >
-                      <span className="relative block h-full w-full">
-                        <Image
-                          src={tool.src}
-                          alt={tool.alt}
-                          fill
-                          unoptimized
-                          className="object-contain"
-                        />
-                      </span>
-                    </span>
-                  );
-                })}
               </div>
             </div>
 
