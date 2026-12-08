@@ -2,38 +2,119 @@
 
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import { HugeiconsIcon } from "@hugeicons/react";
 import {
   ArrowRight02Icon,
-  VolumeHighIcon,
-  VolumeMute02Icon,
+  FireIcon,
+  PlayCircle02Icon,
+  UserGroupIcon,
 } from "@hugeicons/core-free-icons";
 import Navbar from "./components/Navbar";
 import BlogsSection from "./components/BlogsSection";
 import Footer from "./components/Footer";
 import BlurText from "./components/BlurText";
 
-const RECENT_WORK = [
+interface PinwheelCard {
+  id: string;
+  views: string;
+  image: string;
+  imageClassName?: string;
+  fanX: number;
+  fanY: number;
+  fanRotate: number;
+  fanScale: number;
+  inInitialFan: boolean;
+}
+
+const HERO_PINWHEEL_CARDS: PinwheelCard[] = [
   {
-    id: "designncode",
-    client: "DESIGNNCODE STUDIO",
-    summary:
-      "Reimagining what a digital flagship feels like—motion, depth, and zero forgettable pixels.",
-    hasVideo: true,
+    id: "pw-1",
+    views: "31.5 M",
+    image: "/hero.jpg",
+    imageClassName: "object-center",
+    fanX: -0.15,
+    fanY: 0.04,
+    fanRotate: 6,
+    fanScale: 1,
+    inInitialFan: true,
   },
   {
-    id: "kove",
-    client: "KOVE STUDIOS",
-    summary:
-      "A launch experience that turned passive scrollers into day-one believers.",
-    hasVideo: false,
+    id: "pw-2",
+    views: "24.8 M",
+    image: "/herobg.jpg",
+    imageClassName: "object-center",
+    fanX: -0.185,
+    fanY: 0.055,
+    fanRotate: -2,
+    fanScale: 0.96,
+    inInitialFan: true,
   },
   {
-    id: "atelier",
-    client: "ATELIER NORD",
-    summary:
-      "Tactile storytelling and living commerce crafted to linger in memory.",
-    hasVideo: false,
+    id: "pw-3",
+    views: "18.2 M",
+    image: "/pexels-marek-piwnicki-3907296-13327776.jpg",
+    imageClassName: "object-center",
+    fanX: -0.22,
+    fanY: 0.07,
+    fanRotate: -8,
+    fanScale: 0.92,
+    inInitialFan: true,
+  },
+  {
+    id: "pw-4",
+    views: "42.0 M",
+    image: "/hero.jpg",
+    imageClassName: "object-top contrast-105",
+    fanX: -0.255,
+    fanY: 0.085,
+    fanRotate: -14,
+    fanScale: 0.88,
+    inInitialFan: true,
+  },
+  {
+    id: "pw-5",
+    views: "15.4 M",
+    image: "/herobg.jpg",
+    imageClassName: "object-bottom",
+    fanX: -0.22,
+    fanY: 0.06,
+    fanRotate: -18,
+    fanScale: 0.72,
+    inInitialFan: false,
+  },
+  {
+    id: "pw-6",
+    views: "29.1 M",
+    image: "/pexels-marek-piwnicki-3907296-13327776.jpg",
+    imageClassName: "object-bottom",
+    fanX: -0.2,
+    fanY: 0.05,
+    fanRotate: 12,
+    fanScale: 0.72,
+    inInitialFan: false,
+  },
+  {
+    id: "pw-7",
+    views: "19.6 M",
+    image: "/hero.jpg",
+    imageClassName: "object-bottom brightness-95",
+    fanX: -0.17,
+    fanY: 0.04,
+    fanRotate: 16,
+    fanScale: 0.72,
+    inInitialFan: false,
+  },
+  {
+    id: "pw-8",
+    views: "36.3 M",
+    image: "/herobg.jpg",
+    imageClassName: "object-top",
+    fanX: -0.24,
+    fanY: 0.07,
+    fanRotate: -12,
+    fanScale: 0.72,
+    inInitialFan: false,
   },
 ];
 
@@ -237,11 +318,8 @@ interface LayoutMetrics {
 }
 
 export default function Home() {
-  const [activeCard, setActiveCard] = useState(0);
-  const [cardsHovered, setCardsHovered] = useState(false);
   const [scrollProgress, setScrollProgress] = useState(0);
   const [aboutProgress, setAboutProgress] = useState(0);
-  const [videoMuted, setVideoMuted] = useState(true);
   const [metrics, setMetrics] = useState<LayoutMetrics>({
     vw: 1440,
     vh: 900,
@@ -253,7 +331,6 @@ export default function Home() {
   const stageRef = useRef<HTMLElement>(null);
   const aboutRef = useRef<HTMLElement>(null);
   const horizontalTrackRef = useRef<HTMLDivElement>(null);
-  const showcaseVideoRef = useRef<HTMLVideoElement>(null);
 
   useEffect(() => {
     let rafId = 0;
@@ -352,30 +429,12 @@ export default function Home() {
     };
   }, []);
 
-  const cycleWork = () => {
-    setActiveCard((prev) => (prev + 1) % RECENT_WORK.length);
-  };
-
-  const toggleAudio = () => {
-    const nextMuted = !videoMuted;
-    setVideoMuted(nextMuted);
-    if (showcaseVideoRef.current) {
-      showcaseVideoRef.current.muted = nextMuted;
-      if (!nextMuted) {
-        showcaseVideoRef.current.play().catch(() => {});
-      }
-    }
-  };
-
-  const orderedCards = RECENT_WORK.map(
-    (_, idx) => RECENT_WORK[(activeCard + idx) % RECENT_WORK.length],
+  const heroExit = smootherstep(clamp(scrollProgress / 0.72, 0, 1));
+  const morphT = smootherstep(clamp(scrollProgress / 0.85, 0, 1));
+  const pinwheelUiOpacity = smootherstep(
+    clamp((scrollProgress - 0.42) / 0.36, 0, 1),
   );
-
-  const explode = easeOutCubic(clamp(scrollProgress / 0.54, 0, 1));
-  const videoReveal = smootherstep(clamp((scrollProgress - 0.12) / 0.74, 0, 1));
-  const heroOpacity = Math.max(0, 1 - explode * 1.35);
-  const bgSkyOpacity =
-    1 - smootherstep(clamp((scrollProgress - 0.5) / 0.36, 0, 1));
+  const isMobile = metrics.vw < 768;
 
   const inRatio = smootherstep(clamp(aboutProgress / 0.19, 0, 1));
   const exitRatio = smootherstep(clamp((aboutProgress - 0.28) / 0.17, 0, 1));
@@ -409,7 +468,7 @@ export default function Home() {
 
   const logoInFlight = aboutProgress > 0.005 && aboutProgress < 0.45;
   const isWhiteBg =
-    ((bgSkyOpacity < 0.45 || aboutProgress > 0.005) &&
+    ((scrollProgress > 0.48 || aboutProgress > 0.005) &&
       aboutProgress < 0.41) ||
     aboutProgress >= 0.63;
 
@@ -441,80 +500,198 @@ export default function Home() {
     <main className="flex flex-1 flex-col bg-white">
       <Navbar isLightBg={isWhiteBg} hideLogo={logoInFlight} />
 
-      {/* Scroll Stage: Hero Explodes Outward from Center -> Video Expands from 0 to max-w-4xl */}
+      {/* Scroll Stage: Deep Green Hero with Dripping Liquid Bottom -> Warm Cream 8-Card Pinwheel */}
       <section
         ref={stageRef}
-        className="relative h-[240vh] w-full overflow-x-clip bg-white text-slate-950"
+        className="relative h-[225vh] w-full overflow-x-clip bg-[#FAF2EE] text-slate-950"
       >
-        {/* Anchor target just below the hero explosion for #work */}
         <div
           id="work"
           aria-hidden="true"
-          className="pointer-events-none absolute top-[140vh] left-0 h-px w-px"
+          className="pointer-events-none absolute top-[125vh] left-0 h-px w-px"
         />
 
-        <div className="sticky top-0 h-screen w-full overflow-hidden">
-          {/* Background Sky Image + Film Grain (fades off to white when video reaches full size) */}
-          <div
-            aria-hidden="true"
-            style={{ opacity: bgSkyOpacity }}
-            className="pointer-events-none absolute inset-0 z-0 bg-slate-950 will-change-[opacity]"
-          >
-            <Image
-              src="/pexels-marek-piwnicki-3907296-13327776.jpg"
-              alt="Hero background"
-              fill
-              preload
-              sizes="100vw"
-              className="z-0 object-cover object-center select-none"
-            />
-
-            <div className="hero-noise pointer-events-none absolute inset-0 z-[1]" />
-          </div>
-
-          {/* Subtle Central Shockwave Ring on Explosion */}
-          <div
-            aria-hidden="true"
-            style={{
-              transform: `scale(${0.15 + explode * 2.4})`,
-              opacity:
-                explode > 0 && explode < 1
-                  ? Math.sin(explode * Math.PI) * 0.45
-                  : 0,
-            }}
-            className="pointer-events-none absolute top-1/2 left-1/2 z-[5] h-56 w-56 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-[#DBFF00]/75 bg-[radial-gradient(circle,rgba(219,255,0,0.35)_0%,transparent_70%)] will-change-transform"
-          />
-
-          {/* Main Hero Layout (Explodes outward from center) */}
+        <div className="sticky top-0 h-screen w-full overflow-hidden bg-[#FAF2EE]">
+          {/* LOWER LAYER (Revealed under the dripping green hero): Warm Cream Pinwheel Section */}
           <div
             style={{
-              pointerEvents: explode > 0.25 ? "none" : "auto",
+              opacity: pinwheelUiOpacity,
             }}
-            className="relative z-10 flex min-h-screen w-full flex-col items-center justify-between pt-24 pb-6 sm:pt-28 lg:justify-center lg:py-10"
+            className="absolute inset-0 z-10 flex flex-col items-center justify-between px-4 pt-20 pb-8 will-change-opacity sm:px-8 sm:pt-24 lg:px-14"
           >
-            {/* Center Stacked Eyebrow + Headline + Subheadline */}
-            <div className="flex flex-col items-center px-4 text-center">
-              <p
-                style={{
-                  transform: `translate3d(0, ${-140 * explode}px, 0) scale(${1 + 0.16 * explode})`,
-                  opacity: heroOpacity,
-                }}
-                className="font-caveat mb-1 text-center text-2xl font-medium tracking-tight text-black will-change-transform sm:text-3xl lg:mb-2"
-              >
-                Built to be felt
-              </p>
+            {/* Corner Micro Labels + Top Heading */}
+            <div className="relative flex w-full max-w-[1360px] items-start justify-between">
+              <div className="hidden text-left sm:block">
+                <p className="text-[10px] font-medium tracking-[0.12em] text-[#163828]/50 uppercase">
+                  DesignnCode
+                </p>
+                <p className="text-xs font-semibold text-[#163828]">
+                  Social Strategy
+                </p>
+              </div>
 
-              <h1 className="text-[clamp(3.6rem,18vw,6.25rem)] leading-[0.86] font-semibold tracking-[-0.05em] text-[#DBFF00] uppercase select-none lg:text-[clamp(5.25rem,11vw,9.75rem)]">
-                <span
-                  style={{
-                    transform: `translate3d(${-80 * explode}px, ${-170 * explode}px, 0) rotate(${-7 * explode}deg) scale(${1 + 0.25 * explode})`,
-                    opacity: heroOpacity,
-                  }}
-                  className="block will-change-transform"
-                >
+              <div className="mx-auto text-center">
+                <h2 className="text-[clamp(2rem,5vw,3.9rem)] leading-[0.95] font-semibold tracking-[-0.04em] text-[#163828] uppercase">
                   <BlurText
                     as="span"
-                    text="MAKE"
+                    text="STRATEGY THAT"
+                    effect="blur"
+                    animateBy="words"
+                    direction="top"
+                    staggerFrom="start"
+                    trigger="view"
+                    delay={100}
+                    stepDuration={0.35}
+                    blur={8}
+                    distance={30}
+                    className="justify-center"
+                  />
+                  <BlurText
+                    as="span"
+                    text="DELIVERS"
+                    effect="blur"
+                    animateBy="words"
+                    direction="top"
+                    staggerFrom="start"
+                    trigger="view"
+                    delay={160}
+                    stepDuration={0.35}
+                    blur={8}
+                    distance={30}
+                    className="justify-center"
+                  />
+                </h2>
+              </div>
+
+              <div className="hidden text-right sm:block">
+                <p className="text-[10px] font-medium tracking-[0.12em] text-[#163828]/50 uppercase">
+                  Our Impact
+                </p>
+                <p className="text-xs font-semibold text-[#163828]">
+                  Millions Impacted
+                </p>
+              </div>
+            </div>
+
+            {/* Center Play-Triangle Badge inside the Pinwheel */}
+            <div className="pointer-events-none relative z-30 my-auto flex items-center justify-center pt-6">
+              <div className="relative flex h-32 w-36 items-center justify-center sm:h-40 sm:w-44">
+                <svg
+                  viewBox="0 0 180 160"
+                  aria-hidden="true"
+                  className="absolute inset-0 h-full w-full drop-shadow-[0_14px_35px_rgba(22,56,40,0.12)]"
+                >
+                  <path
+                    d="M32 14 C 32 4, 44 -2, 54 4 L 164 68 C 174 74, 174 86, 164 92 L 54 156 C 44 162, 32 156, 32 146 Z"
+                    fill="rgba(255,255,255,0.88)"
+                  />
+                </svg>
+                <div className="relative z-10 -ml-3 flex flex-col items-center text-center">
+                  <span className="text-[15px] leading-none font-semibold tracking-tight text-[#163828]/80 uppercase sm:text-lg">
+                    BILLIONS
+                  </span>
+                  <span className="mt-0.5 text-[11px] leading-none font-semibold tracking-[0.08em] text-[#163828]/65 uppercase sm:text-xs">
+                    OF VIEWS
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <div className="h-4" aria-hidden="true" />
+          </div>
+
+          {/* UPPER LAYER: Deep Forest Green Hero + Organic Dripping Liquid Bottom */}
+          <div
+            style={{
+              transform: `translate3d(0, ${-heroExit * 124}vh, 0)`,
+              pointerEvents: heroExit > 0.45 ? "none" : "auto",
+            }}
+            className="absolute inset-x-0 top-0 z-20 flex h-screen w-full flex-col justify-center bg-[#163828] px-5 pt-20 pb-10 text-white will-change-transform sm:px-8 lg:px-14"
+          >
+            {/* Subtle Radial Vignette */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0"
+              style={{
+                background:
+                  "radial-gradient(circle at 28% 58%, rgba(255,255,255,0.07), transparent 52%), radial-gradient(circle at 80% 35%, rgba(0,0,0,0.22), transparent 55%)",
+              }}
+            />
+
+            <div className="relative z-10 mx-auto grid w-full max-w-[1360px] grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-10">
+              {/* Left Column: Stat Badges (Card stack lives in the shared morphing layer above) */}
+              <div className="flex flex-col justify-between lg:col-span-6 lg:min-h-[420px]">
+                <div className="flex flex-wrap gap-6 sm:flex-col sm:gap-4">
+                  <div className="flex items-center gap-3">
+                    <span className="flex h-9 w-9 items-center justify-center rounded-lg border border-white/15 bg-white/5 text-[#F4C414]">
+                      <HugeiconsIcon
+                        icon={PlayCircle02Icon}
+                        size={18}
+                        strokeWidth={1.8}
+                      />
+                    </span>
+                    <div>
+                      <p className="text-[11px] text-white/60">
+                        Generated over
+                      </p>
+                      <p className="text-sm font-semibold text-white">
+                        5B+ views
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-3">
+                    <span className="flex h-9 w-9 items-center justify-center rounded-lg border border-white/15 bg-white/5 text-[#F4C414]">
+                      <HugeiconsIcon
+                        icon={UserGroupIcon}
+                        size={18}
+                        strokeWidth={1.8}
+                      />
+                    </span>
+                    <div>
+                      <p className="text-[11px] text-white/60">Impacted with</p>
+                      <p className="text-sm font-semibold text-white">
+                        65M+ followers
+                      </p>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Spacer for the fanned card stack on mobile & desktop */}
+                <div
+                  className="h-[230px] sm:h-[260px] lg:h-[310px]"
+                  aria-hidden="true"
+                />
+              </div>
+
+              {/* Right Column: Massive Stacked Headline + Comic Burst + Subtitle + Yellow CTA */}
+              <div className="relative lg:col-span-6">
+                {/* Decorative Red Comic Burst Wedges */}
+                <svg
+                  aria-hidden="true"
+                  viewBox="0 0 110 110"
+                  className="pointer-events-none absolute top-16 right-2 hidden h-24 w-24 sm:right-8 sm:block sm:h-28 sm:w-28"
+                >
+                  <polygon
+                    points="22,84 52,14 78,24 28,88"
+                    fill="#E52421"
+                    stroke="#0B0C0E"
+                    strokeWidth="2.5"
+                    strokeLinejoin="round"
+                  />
+                  <polygon
+                    points="34,92 86,44 102,68 38,96"
+                    fill="#E52421"
+                    stroke="#0B0C0E"
+                    strokeWidth="2.5"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+
+                <h1 className="text-[clamp(2.85rem,7.2vw,5.75rem)] leading-[0.9] font-semibold tracking-[-0.045em] uppercase select-none">
+                  <BlurText
+                    as="span"
+                    text="VIDEOS"
                     effect="blur"
                     animateBy="letters"
                     direction="top"
@@ -523,20 +700,12 @@ export default function Home() {
                     delay={55}
                     stepDuration={0.35}
                     blur={10}
-                    distance={40}
-                    className="justify-center"
+                    distance={35}
+                    className="text-[#F4F1EA]"
                   />
-                </span>
-                <span
-                  style={{
-                    transform: `scale(${1 + 0.65 * explode})`,
-                    opacity: Math.max(0, 1 - explode * 1.45),
-                  }}
-                  className="block will-change-transform"
-                >
                   <BlurText
                     as="span"
-                    text="THEM"
+                    text="THAT"
                     effect="blur"
                     animateBy="letters"
                     direction="top"
@@ -545,20 +714,12 @@ export default function Home() {
                     delay={65}
                     stepDuration={0.35}
                     blur={10}
-                    distance={40}
-                    className="justify-center"
+                    distance={35}
+                    className="text-[#8B9D92]"
                   />
-                </span>
-                <span
-                  style={{
-                    transform: `translate3d(${80 * explode}px, ${170 * explode}px, 0) rotate(${7 * explode}deg) scale(${1 + 0.25 * explode})`,
-                    opacity: heroOpacity,
-                  }}
-                  className="block will-change-transform"
-                >
                   <BlurText
                     as="span"
-                    text="STARE."
+                    text="BUILD"
                     effect="blur"
                     animateBy="letters"
                     direction="top"
@@ -567,247 +728,127 @@ export default function Home() {
                     delay={75}
                     stepDuration={0.35}
                     blur={10}
-                    distance={40}
-                    className="justify-center"
+                    distance={35}
+                    className="text-[#F4F1EA]"
                   />
-                </span>
-              </h1>
+                  <BlurText
+                    as="span"
+                    text="BRANDS"
+                    effect="blur"
+                    animateBy="letters"
+                    direction="top"
+                    staggerFrom="start"
+                    trigger="load"
+                    delay={85}
+                    stepDuration={0.35}
+                    blur={10}
+                    distance={35}
+                    className="text-[#F4F1EA]"
+                  />
+                </h1>
 
-              <p
-                style={{
-                  transform: `translate3d(0, ${150 * explode}px, 0) scale(${1 - 0.08 * explode})`,
-                  opacity: Math.max(0, 1 - explode * 1.45),
-                }}
-                className="mt-4 max-w-[290px] text-center text-[15px] leading-snug font-medium tracking-tight text-slate-950/90 will-change-transform sm:max-w-xs lg:mt-5 lg:text-base"
-              >
-                and we move your business from one day to day one
-              </p>
-            </div>
+                <p className="mt-5 max-w-md text-sm leading-relaxed text-white/75 sm:text-[15px]">
+                  Unlock your brand&apos;s potential with our viral digital
+                  strategies that establish authority and create lasting impact!
+                </p>
 
-            {/* MOBILE: Centered Recent Work Button + Horizontal Card Strip */}
-            <div
-              style={{
-                transform: `translate3d(0, ${220 * explode}px, 0) scale(${1 + 0.15 * explode})`,
-                opacity: heroOpacity,
-              }}
-              className="mt-2 mb-[10vh] flex w-full flex-col items-center will-change-transform sm:mb-[12vh] lg:hidden"
-            >
-              <button
-                type="button"
-                onClick={cycleWork}
-                className="inline-flex cursor-pointer items-center gap-2 rounded-xl bg-[#141619] px-5 py-2.5 text-[11px] font-semibold tracking-[0.06em] text-white uppercase shadow-md transition hover:bg-black active:scale-[0.98]"
-              >
-                <span>RECENT WORK</span>
-                <HugeiconsIcon icon={ArrowRight02Icon} size={13} />
-              </button>
-
-              <div className="mt-4 flex w-full gap-3 overflow-x-auto px-5 pb-2">
-                {orderedCards.map((item) => (
-                  <button
-                    key={`mobile-card-${item.id}`}
-                    type="button"
-                    onClick={cycleWork}
-                    className="flex min-w-[82vw] max-w-[330px] shrink-0 cursor-pointer items-center gap-3 rounded-2xl bg-white p-2.5 text-left"
+                <div className="mt-6 flex items-center gap-2.5">
+                  <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#F4C414] text-slate-950 shadow-md">
+                    <HugeiconsIcon
+                      icon={FireIcon}
+                      size={18}
+                      strokeWidth={2.2}
+                    />
+                  </span>
+                  <Link
+                    href="/contact"
+                    className="inline-flex h-10 items-center gap-2 rounded-full bg-[#F4C414] px-6 text-xs font-semibold tracking-tight text-slate-950 shadow-md transition hover:bg-[#FFD32C]"
                   >
-                    <span className="relative block aspect-[16/10] w-[112px] shrink-0 overflow-hidden rounded-xl bg-slate-950">
-                      {item.hasVideo ? (
-                        <video
-                          autoPlay
-                          muted
-                          loop
-                          playsInline
-                          preload="auto"
-                          poster="/herobg.jpg"
-                          aria-label="DesignnCode showcase video"
-                          className="h-full w-full object-cover"
-                        >
-                          <source
-                            src="/DesignnCode-Ad-20s-1920x1080.mp4"
-                            type="video/mp4"
-                          />
-                        </video>
-                      ) : (
-                        <Image
-                          src="/herobg.jpg"
-                          alt={item.client}
-                          fill
-                          sizes="120px"
-                          className="object-cover"
-                        />
-                      )}
-                    </span>
-                    <span className="min-w-0 flex-1">
-                      <span className="block truncate text-[10px] font-semibold tracking-[0.08em] text-slate-400 uppercase">
-                        {item.client}
-                      </span>
-                      <span className="mt-1 line-clamp-3 block text-xs leading-snug font-medium text-slate-900">
-                        {item.summary}
-                      </span>
-                    </span>
-                  </button>
-                ))}
+                    <span>Go viral now</span>
+                    <HugeiconsIcon
+                      icon={ArrowRight02Icon}
+                      size={14}
+                      strokeWidth={2.2}
+                    />
+                  </Link>
+                </div>
               </div>
             </div>
 
-            {/* DESKTOP: Bottom-Right Stacked Recent Work Cards + CTA */}
-            <div
-              onMouseEnter={() => setCardsHovered(true)}
-              onMouseLeave={() => setCardsHovered(false)}
-              style={{
-                transform: `translate3d(${210 * explode}px, ${160 * explode}px, 0) scale(${1 + 0.2 * explode})`,
-                opacity: heroOpacity,
-              }}
-              className="hidden will-change-transform lg:absolute lg:right-6 lg:bottom-6 lg:flex lg:w-[328px] lg:flex-col lg:gap-2.5"
+            {/* Organic Melted / Dripping Liquid Bottom Edge */}
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 1440 210"
+              preserveAspectRatio="none"
+              className="pointer-events-none absolute top-full right-0 left-0 -mt-px h-[120px] w-full text-[#163828] sm:h-[165px] lg:h-[205px]"
             >
-              {/* Continuous hover hit-zone covering all 3 expanded cards + gaps */}
-              {cardsHovered && (
-                <div
-                  aria-hidden="true"
-                  className="absolute inset-x-0 -top-[216px] bottom-0 z-0"
-                />
-              )}
-
-              <div className="relative z-10 h-[94px]">
-                {orderedCards
-                  .slice()
-                  .reverse()
-                  .map((item, revIdx, arr) => {
-                    const depth = arr.length - 1 - revIdx;
-                    const isFront = depth === 0;
-                    const zClass =
-                      depth === 0 ? "z-30" : depth === 1 ? "z-20" : "z-10";
-                    const translateY = cardsHovered
-                      ? depth * -104
-                      : depth * -9;
-                    const scale = cardsHovered ? 1 : 1 - depth * 0.05;
-                    const cardBg =
-                      isFront && cardsHovered
-                        ? "bg-[#F3EFE8]"
-                        : depth === 2 && !cardsHovered
-                          ? "bg-white/85"
-                          : depth === 1 && !cardsHovered
-                            ? "bg-white/95"
-                            : "bg-white";
-
-                    return (
-                      <button
-                        key={`desktop-card-${item.id}`}
-                        type="button"
-                        onClick={cycleWork}
-                        style={{
-                          transform: `translate3d(0, ${translateY}px, 0) scale(${scale})`,
-                        }}
-                        className={`absolute inset-x-0 bottom-0 flex h-[94px] w-full origin-bottom cursor-pointer items-center gap-3.5 rounded-2xl p-2.5 text-left transition-[transform,background-color] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${zClass} ${cardBg}`}
-                      >
-                        <span
-                          className={`relative block aspect-[16/10] w-[116px] shrink-0 overflow-hidden rounded-xl bg-slate-950 transition-opacity duration-300 ${
-                            isFront || cardsHovered
-                              ? "opacity-100"
-                              : "opacity-0"
-                          }`}
-                        >
-                          {item.hasVideo ? (
-                            <video
-                              autoPlay
-                              muted
-                              loop
-                              playsInline
-                              preload="auto"
-                              poster="/herobg.jpg"
-                              aria-label="DesignnCode showcase video"
-                              className="h-full w-full object-cover"
-                            >
-                              <source
-                                src="/DesignnCode-Ad-20s-1920x1080.mp4"
-                                type="video/mp4"
-                              />
-                            </video>
-                          ) : (
-                            <Image
-                              src="/herobg.jpg"
-                              alt={item.client}
-                              fill
-                              sizes="120px"
-                              className="object-cover"
-                            />
-                          )}
-                        </span>
-                        <span
-                          className={`min-w-0 flex-1 transition-opacity duration-300 ${
-                            isFront || cardsHovered
-                              ? "opacity-100"
-                              : "opacity-0"
-                          }`}
-                        >
-                          <span className="block truncate text-[10px] font-semibold tracking-[0.08em] text-slate-400 uppercase">
-                            {item.client}
-                          </span>
-                          <span className="mt-1 line-clamp-3 block text-xs leading-snug font-medium text-slate-900">
-                            {item.summary}
-                          </span>
-                        </span>
-                      </button>
-                    );
-                  })}
-              </div>
-
-              <button
-                type="button"
-                onClick={cycleWork}
-                className={`relative z-10 flex w-full cursor-pointer items-center justify-between rounded-xl px-4 py-2.5 text-[11px] font-semibold tracking-[0.06em] text-white uppercase shadow-md transition-colors duration-300 active:scale-[0.99] ${
-                  cardsHovered
-                    ? "bg-[#FF4400] hover:bg-[#E83E00]"
-                    : "bg-[#141619] hover:bg-black"
-                }`}
-              >
-                <span>EXPLORE OUR RECENT WORK</span>
-                <HugeiconsIcon icon={ArrowRight02Icon} size={14} />
-              </button>
-            </div>
+              <path
+                fill="currentColor"
+                d="M0,0 L1440,0 L1440,68 C1412,92 1368,88 1344,58 C1324,34 1296,42 1288,78 C1278,124 1228,128 1212,74 C1198,28 1152,32 1138,88 C1122,152 1068,154 1052,92 C1040,44 1004,36 986,78 C968,120 924,118 906,66 C890,22 850,24 836,72 C820,126 772,164 736,154 C700,144 686,84 662,60 C634,32 590,42 574,94 C556,152 508,158 492,98 C478,46 436,44 416,104 C394,170 338,202 302,188 C264,174 268,96 244,64 C216,28 168,38 148,88 C126,142 74,144 52,88 C36,48 16,42 0,58 Z"
+              />
+            </svg>
           </div>
 
-          {/* Expanding Showcase Video Section (Grows from 0 -> max-w-4xl after hero explodes) */}
-          <div className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center px-4 pt-20 pb-8 sm:px-6 lg:px-10 lg:pt-24">
-            <div
-              style={{
-                transform: `scale(${videoReveal})`,
-                opacity: videoReveal > 0.01 ? Math.min(1, videoReveal * 1.6) : 0,
-                pointerEvents: videoReveal > 0.75 ? "auto" : "none",
-              }}
-              className="relative aspect-video w-full max-w-4xl origin-center overflow-hidden rounded-2xl bg-slate-950 ring-1 ring-slate-950/10 will-change-transform sm:rounded-3xl"
-            >
-              <video
-                ref={showcaseVideoRef}
-                autoPlay
-                muted
-                loop
-                playsInline
-                preload="auto"
-                poster="/hero.jpg"
-                aria-label="DesignnCode 20-second showcase film"
-                className="h-full w-full object-cover"
-              >
-                <source
-                  src="/DesignnCode-Ad-20s-1920x1080.mp4"
-                  type="video/mp4"
-                />
-                Your browser does not support the video tag.
-              </video>
+          {/* SHARED MORPHING LAYER: 8 White-Bordered Cards moving from Hero Fan -> Centered Pinwheel */}
+          <div className="pointer-events-none absolute inset-0 z-25 flex items-center justify-center">
+            {HERO_PINWHEEL_CARDS.map((card, idx) => {
+              const spokeDeg = idx * 45;
+              const spokeRad = ((spokeDeg - 90) * Math.PI) / 180;
+              const pinwheelRadius = isMobile ? 112 : 168;
+              const pinwheelCenterY = isMobile ? 28 : 42;
 
-              <button
-                type="button"
-                onClick={toggleAudio}
-                aria-label={videoMuted ? "Unmute video" : "Mute video"}
-                className="absolute right-4 bottom-4 inline-flex cursor-pointer items-center gap-2 rounded-full bg-[#18191B]/85 px-4 py-2 text-xs font-semibold tracking-tight text-white backdrop-blur-md transition hover:bg-[#111315]"
-              >
-                <HugeiconsIcon
-                  icon={videoMuted ? VolumeMute02Icon : VolumeHighIcon}
-                  size={15}
-                  strokeWidth={2}
-                />
-                <span>{videoMuted ? "Unmute" : "Mute"}</span>
-              </button>
-            </div>
+              const startX = isMobile
+                ? (idx - 1.5) * 24
+                : card.fanX * metrics.vw;
+              const startY = isMobile
+                ? -0.02 * metrics.vh + idx * 4
+                : card.fanY * metrics.vh;
+              const endX = Math.cos(spokeRad) * pinwheelRadius;
+              const endY =
+                Math.sin(spokeRad) * pinwheelRadius + pinwheelCenterY;
+
+              const tx = startX + (endX - startX) * morphT;
+              const ty = startY + (endY - startY) * morphT;
+              const rot =
+                card.fanRotate + (spokeDeg - card.fanRotate) * morphT;
+              const endScale = isMobile ? 0.68 : 0.78;
+              const sc = card.fanScale + (endScale - card.fanScale) * morphT;
+              const opacity = card.inInitialFan
+                ? 1
+                : smootherstep(clamp((morphT - 0.14) / 0.42, 0, 1));
+
+              return (
+                <div
+                  key={card.id}
+                  style={{
+                    transform: `translate3d(${tx}px, ${ty}px, 0) rotate(${rot}deg) scale(${sc})`,
+                    opacity,
+                    zIndex: card.inInitialFan ? 20 - idx : 10 + idx,
+                  }}
+                  className="absolute h-[195px] w-[142px] overflow-hidden rounded-2xl border-[5px] border-white bg-slate-950 shadow-[0_22px_50px_rgba(15,23,42,0.22)] will-change-[transform,opacity] sm:h-[230px] sm:w-[168px] lg:h-[255px] lg:w-[186px]"
+                >
+                  <Image
+                    src={card.image}
+                    alt={`${card.views} views`}
+                    fill
+                    sizes="200px"
+                    className={`object-cover ${card.imageClassName ?? "object-center"}`}
+                  />
+                  <div
+                    aria-hidden="true"
+                    className="absolute inset-0 bg-gradient-to-t from-slate-950/75 via-transparent to-transparent"
+                  />
+                  <div className="relative z-10 flex h-full flex-col justify-end p-3 text-white">
+                    <span className="text-[9px] font-medium text-white/75">
+                      Views
+                    </span>
+                    <span className="text-sm font-semibold tracking-tight sm:text-base">
+                      {card.views}
+                    </span>
+                  </div>
+                </div>
+              );
+            })}
           </div>
         </div>
       </section>
