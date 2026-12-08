@@ -490,7 +490,7 @@ export default function Home() {
             style={{
               pointerEvents: explode > 0.25 ? "none" : "auto",
             }}
-            className="relative z-10 flex min-h-screen w-full flex-col items-center justify-between pt-28 pb-6 sm:pt-32 lg:justify-center lg:py-10"
+            className="relative z-10 flex min-h-screen w-full flex-col items-center justify-between pt-24 pb-6 sm:pt-28 lg:justify-center lg:py-10"
           >
             {/* Center Stacked Eyebrow + Headline + Subheadline */}
             <div className="flex flex-col items-center px-4 text-center">
@@ -590,7 +590,7 @@ export default function Home() {
                 transform: `translate3d(0, ${220 * explode}px, 0) scale(${1 + 0.15 * explode})`,
                 opacity: heroOpacity,
               }}
-              className="mt-6 flex w-full flex-col items-center will-change-transform lg:hidden"
+              className="mt-2 mb-[10vh] flex w-full flex-col items-center will-change-transform sm:mb-[12vh] lg:hidden"
             >
               <button
                 type="button"

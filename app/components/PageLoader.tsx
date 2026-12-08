@@ -48,18 +48,18 @@ export default function PageLoader() {
     <div
       aria-busy="true"
       aria-label="Loading page"
-      className={`fixed inset-0 z-[100] flex items-center justify-center bg-[#0B0C0E] transition-opacity duration-500 ease-out ${
+      className={`fixed inset-0 z-[100] flex items-center justify-center bg-white transition-opacity duration-500 ease-out ${
         fading ? "pointer-events-none opacity-0" : "opacity-100"
       }`}
     >
       <Image
         src="/Loading.gif"
         alt="Loading DesignnCode Studio"
-        width={180}
-        height={180}
+        width={200}
+        height={200}
         unoptimized
         loading="eager"
-        className="h-32 w-32 object-contain sm:h-40 sm:w-40"
+        className="h-40 w-40 object-contain sm:h-[200px] sm:w-[200px]"
       />
     </div>
   );
