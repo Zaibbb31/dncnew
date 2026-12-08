@@ -14,10 +14,9 @@ import {
 } from "@hugeicons/core-free-icons";
 
 const NAV_LINKS = [
-  { label: "WORK", href: "#work" },
-  { label: "BLOG", href: "#blog" },
+  { label: "WORK", href: "/work" },
+  { label: "BLOG", href: "/blogs" },
   { label: "ABOUT", href: "#about" },
-  { label: "CAREERS", href: "#careers" },
   { label: "CONTACT", href: "#contact" },
 ];
 

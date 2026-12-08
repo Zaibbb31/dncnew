@@ -1,48 +1,13 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { ArrowRight02Icon } from "@hugeicons/core-free-icons";
 import BlurText from "./BlurText";
+import { BLOG_ARTICLES } from "../lib/blogs";
 
-interface BlogPost {
-  id: string;
-  date: string;
-  title: string;
-  excerpt: string;
-  image: string;
-  imageClassName?: string;
-}
-
-const BLOG_POSTS: BlogPost[] = [
-  {
-    id: "brand-converting",
-    date: "12 JAN 2025",
-    title: "WHY PEOPLE LEAVE YOUR SITE IN 3 SECONDS (AND HOW TO MAKE THEM STAY)",
-    excerpt:
-      "Your visitors aren't looking for more features—they're looking for a feeling. When a page speaks with clarity and soul, everything clicks...",
-    image: "/hero.jpg",
-    imageClassName: "object-center",
-  },
-  {
-    id: "designing-slower",
-    date: "28 JAN 2025",
-    title: "THE QUIET POWER OF SLOWING DOWN TO MAKE SOMETHING REAL",
-    excerpt:
-      "Everyone is racing to ship faster. But the work people remember five years later was never rushed—it was cared for in every micro-detail...",
-    image: "/herobg.jpg",
-    imageClassName: "object-center",
-  },
-  {
-    id: "african-design-aesthetics",
-    date: "10 FEB 2025",
-    title: "WHEN MOTION FEELS LIKE BREATHING, NOT A GIMMICK",
-    excerpt:
-      "Great animation doesn't shout 'look at me.' It guides your eye, softens the edges, and turns a cold screen into a living conversation...",
-    image: "/hero.jpg",
-    imageClassName: "object-top brightness-95 contrast-105",
-  },
-];
+const FEATURED_POSTS = BLOG_ARTICLES.slice(0, 3);
 
 export default function BlogsSection() {
   return (
@@ -88,8 +53,8 @@ export default function BlogsSection() {
             </p>
           </div>
 
-          <a
-            href="#insights"
+          <Link
+            href="/blogs"
             className="group inline-flex w-fit items-center gap-4 rounded-lg bg-[#F3F1EC] py-1.5 pr-1.5 pl-4 text-xs font-semibold tracking-[0.08em] text-slate-950 uppercase transition-colors hover:bg-[#EAE6DD]"
           >
             <span>READ THE JOURNAL</span>
@@ -100,14 +65,17 @@ export default function BlogsSection() {
                 strokeWidth={2}
               />
             </span>
-          </a>
+          </Link>
         </div>
 
         {/* 3-Column Blog Grid */}
         <div className="grid grid-cols-1 gap-8 md:grid-cols-3 md:gap-7">
-          {BLOG_POSTS.map((post) => (
-            <article key={post.id} className="group flex flex-col">
-              <a href="#insights" className="flex h-full flex-col">
+          {FEATURED_POSTS.map((post) => (
+            <article key={post.slug} className="group flex flex-col">
+              <Link
+                href={`/blogs/${post.slug}`}
+                className="flex h-full flex-col"
+              >
                 <div className="relative aspect-[16/10] w-full overflow-hidden rounded-xl bg-slate-100">
                   <Image
                     src={post.image}
@@ -143,7 +111,7 @@ export default function BlogsSection() {
                     {post.excerpt}
                   </p>
                 </div>
-              </a>
+              </Link>
             </article>
           ))}
         </div>

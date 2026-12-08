@@ -1,12 +1,13 @@
 "use client";
 
+import Link from "next/link";
 import BlurText from "./BlurText";
 
 const HELPFUL_LINKS = [
-  { label: "Work", href: "#work" },
+  { label: "Work", href: "/work" },
   { label: "About", href: "#about" },
   { label: "Careers", href: "#insights" },
-  { label: "Blog", href: "#insights" },
+  { label: "Blog", href: "/blogs" },
   { label: "Contact", href: "#contact" },
 ];
 
@@ -110,12 +111,12 @@ export default function Footer() {
                 <ul className="space-y-1.5">
                   {HELPFUL_LINKS.map((item) => (
                     <li key={item.label}>
-                      <a
+                      <Link
                         href={item.href}
                         className="text-[15px] font-medium text-slate-900 transition-colors hover:text-[#0A24FF]"
                       >
                         {item.label}
-                      </a>
+                      </Link>
                     </li>
                   ))}
                 </ul>

@@ -1500,7 +1500,7 @@ export default function Home() {
                 className="flex justify-end pt-1 will-change-[transform,opacity]"
               >
                 <a
-                  href="#work"
+                  href="/work"
                   className="inline-flex items-center gap-2.5 rounded-full bg-[#141619] px-5 py-2.5 text-xs font-semibold tracking-tight text-white shadow-md transition hover:bg-black"
                 >
                   <span>Explore the archive</span>
