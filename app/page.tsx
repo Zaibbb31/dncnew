@@ -499,7 +499,7 @@ export default function Home() {
                   transform: `translate3d(0, ${-140 * explode}px, 0) scale(${1 + 0.16 * explode})`,
                   opacity: heroOpacity,
                 }}
-                className="font-caveat mb-1 text-center text-2xl font-medium tracking-tight text-white/95 will-change-transform sm:text-3xl lg:mb-2"
+                className="font-caveat mb-1 text-center text-2xl font-medium tracking-tight text-black will-change-transform sm:text-3xl lg:mb-2"
               >
                 Built to be felt
               </p>
@@ -607,7 +607,7 @@ export default function Home() {
                     key={`mobile-card-${item.id}`}
                     type="button"
                     onClick={cycleWork}
-                    className="flex min-w-[82vw] max-w-[330px] shrink-0 cursor-pointer items-center gap-3 rounded-2xl bg-white p-2.5 text-left shadow-[0_10px_28px_rgba(15,23,42,0.14)]"
+                    className="flex min-w-[82vw] max-w-[330px] shrink-0 cursor-pointer items-center gap-3 rounded-2xl bg-white p-2.5 text-left"
                   >
                     <span className="relative block aspect-[16/10] w-[112px] shrink-0 overflow-hidden rounded-xl bg-slate-950">
                       {item.hasVideo ? (
@@ -697,7 +697,7 @@ export default function Home() {
                         style={{
                           transform: `translate3d(0, ${translateY}px, 0) scale(${scale})`,
                         }}
-                        className={`absolute inset-x-0 bottom-0 flex h-[94px] w-full origin-bottom cursor-pointer items-center gap-3.5 rounded-2xl p-2.5 text-left shadow-[0_14px_38px_rgba(15,23,42,0.16)] transition-[transform,background-color,box-shadow] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${zClass} ${cardBg}`}
+                        className={`absolute inset-x-0 bottom-0 flex h-[94px] w-full origin-bottom cursor-pointer items-center gap-3.5 rounded-2xl p-2.5 text-left transition-[transform,background-color] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${zClass} ${cardBg}`}
                       >
                         <span
                           className={`relative block aspect-[16/10] w-[116px] shrink-0 overflow-hidden rounded-xl bg-slate-950 transition-opacity duration-300 ${
