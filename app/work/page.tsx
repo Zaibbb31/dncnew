@@ -223,6 +223,7 @@ function smootherstep(t: number) {
 
 export default function WorkPage() {
   const heroWrapRef = useRef<HTMLElement>(null);
+  const heroScrollRef = useRef(0);
   const upperRingRef = useRef<HTMLDivElement>(null);
   const lowerRingRef = useRef<HTMLDivElement>(null);
   const cardRefs = useRef<Array<HTMLElement | null>>([]);
@@ -232,7 +233,7 @@ export default function WorkPage() {
     WORK_GRID_PROJECTS.map(() => 0),
   );
 
-  // Continuous 3D orbital rotation for hero rings
+  // Continuous 3D orbital rotation + scroll-driven spiral burst for hero rings
   useEffect(() => {
     let angle = 0;
     let last = performance.now();
@@ -243,11 +244,15 @@ export default function WorkPage() {
       last = now;
       angle = (angle + dt * 14) % 360;
 
+      const s = smootherstep(heroScrollRef.current);
+      const spinBoost = s * 260;
+      const ringScale = 1 + s * 0.48;
+
       if (upperRingRef.current) {
-        upperRingRef.current.style.transform = `translate3d(0, -120px, 0) rotateY(${angle}deg)`;
+        upperRingRef.current.style.transform = `translate3d(0, ${-120 - s * 70}px, 0) rotateY(${angle + spinBoost}deg) scale(${ringScale})`;
       }
       if (lowerRingRef.current) {
-        lowerRingRef.current.style.transform = `translate3d(0, 90px, 0) rotateY(${-angle * 0.85 + 24}deg)`;
+        lowerRingRef.current.style.transform = `translate3d(0, ${90 + s * 70}px, 0) rotateY(${-angle * 0.85 + 24 - spinBoost}deg) scale(${ringScale})`;
       }
 
       raf = requestAnimationFrame(tick);
@@ -260,7 +265,7 @@ export default function WorkPage() {
     };
   }, []);
 
-  // Scroll-driven hero exit & full-screen spiral entry for 2-column grid cards
+  // Scroll-driven hero burst & full-screen spiral entry into 2-column grid
   useEffect(() => {
     let raf = 0;
 
@@ -273,6 +278,7 @@ export default function WorkPage() {
         const rect = heroWrapRef.current.getBoundingClientRect();
         const scrollable = Math.max(1, rect.height - vh);
         const p = clamp(-rect.top / scrollable, 0, 1);
+        heroScrollRef.current = p;
         setHeroScrollProgress(p);
       }
 
@@ -280,9 +286,8 @@ export default function WorkPage() {
         const el = cardRefs.current[idx];
         if (!el) return 0;
         const rect = el.getBoundingClientRect();
-        // Card finishes assembling as its top reaches ~72% of viewport height
-        const startY = vh * 1.18;
-        const endY = vh * 0.62;
+        const startY = vh * 1.32;
+        const endY = vh * 0.48;
         return clamp((startY - rect.top) / (startY - endY), 0, 1);
       });
       setCardProgress(nextProgress);
@@ -306,22 +311,22 @@ export default function WorkPage() {
     };
   }, []);
 
-  const heroFade = 1 - smootherstep(clamp(heroScrollProgress / 0.85, 0, 1));
-  const heroScale = 1 + smootherstep(heroScrollProgress) * 0.1;
+  const titleFade = 1 - smootherstep(clamp(heroScrollProgress / 0.45, 0, 1));
+  const ringsFade =
+    1 - smootherstep(clamp((heroScrollProgress - 0.25) / 0.6, 0, 1));
 
   return (
     <main id="top" className="min-h-screen w-full bg-white text-slate-950">
       <Navbar isLightBg />
 
-      {/* 3D Revolving Projects Hero Section (fades smoothly on scroll) */}
-      <section ref={heroWrapRef} className="relative h-[135vh] w-full bg-white">
+      {/* 3D Revolving Projects Hero Section (spins & fans out into grid on scroll) */}
+      <section ref={heroWrapRef} className="relative h-[155vh] w-full bg-white">
         <div
           style={{
-            opacity: heroFade,
-            transform: `scale(${heroScale})`,
-            pointerEvents: heroFade > 0.15 ? "auto" : "none",
+            opacity: ringsFade,
+            pointerEvents: ringsFade > 0.15 ? "auto" : "none",
           }}
-          className="sticky top-0 flex h-screen w-full items-center justify-center overflow-hidden bg-white pt-20 will-change-[transform,opacity]"
+          className="sticky top-0 flex h-screen w-full items-center justify-center overflow-hidden bg-white pt-20 will-change-opacity"
         >
           {/* 3D Perspective Stage */}
           <div
@@ -426,7 +431,13 @@ export default function WorkPage() {
           </div>
 
           {/* Centered Bold Headline */}
-          <div className="relative z-20 mx-auto max-w-4xl px-4 text-center">
+          <div
+            style={{
+              opacity: titleFade,
+              transform: `scale(${1 - (1 - titleFade) * 0.08})`,
+            }}
+            className="relative z-20 mx-auto max-w-4xl px-4 text-center will-change-[transform,opacity]"
+          >
             <h1 className="text-[clamp(2.35rem,6.4vw,5.4rem)] leading-[0.94] font-semibold tracking-[-0.04em] text-slate-950 uppercase drop-shadow-[0_4px_24px_rgba(255,255,255,0.9)]">
               <BlurText
                 as="span"
@@ -462,7 +473,7 @@ export default function WorkPage() {
       </section>
 
       {/* Revolving Spiral 2-Column Staggered Projects Grid */}
-      <section className="relative z-20 -mt-[22vh] overflow-x-clip bg-transparent px-4 pt-12 pb-24 sm:px-6 sm:pb-28 lg:px-10 lg:pb-32">
+      <section className="relative z-20 -mt-[36vh] overflow-x-clip bg-transparent px-4 pt-12 pb-24 sm:px-6 sm:pb-28 lg:px-10 lg:pb-32">
         <div className="mx-auto w-full max-w-[1280px]">
           <div className="grid grid-cols-1 gap-x-10 gap-y-16 md:grid-cols-2 lg:gap-x-14 lg:gap-y-24">
             {WORK_GRID_PROJECTS.map((project, idx) => {

@@ -1233,7 +1233,7 @@ export default function Home() {
                 and how the world feels you online.
               </p>
               <a
-                href="#contact"
+                href="/contact"
                 className="mt-5 inline-flex items-center gap-2 border-b border-slate-950 pb-1 text-sm font-semibold tracking-tight text-slate-950 transition hover:opacity-70"
               >
                 <span>Meet the minds behind it</span>

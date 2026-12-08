@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import { HugeiconsIcon } from "@hugeicons/react";
 import {
   ArrowRight02Icon,
@@ -14,10 +15,11 @@ import {
 } from "@hugeicons/core-free-icons";
 
 const NAV_LINKS = [
+  { label: "HOME", href: "/" },
   { label: "WORK", href: "/work" },
   { label: "BLOG", href: "/blogs" },
-  { label: "ABOUT", href: "#about" },
-  { label: "CONTACT", href: "#contact" },
+  { label: "ABOUT", href: "/#about" },
+  { label: "CONTACT", href: "/contact" },
 ];
 
 interface NavbarProps {
@@ -54,8 +56,8 @@ export default function Navbar({
       <header className="pointer-events-none fixed inset-x-0 top-0 z-40 px-4 py-4 sm:px-6 sm:py-5">
         <div className="relative mx-auto flex w-full max-w-[1440px] items-center justify-between">
           {/* Left: DNC Logo */}
-          <a
-            href="#"
+          <Link
+            href="/"
             data-navbar-logo="true"
             aria-label="DesignnCode Home"
             className={`inline-flex items-center select-none transition-opacity duration-150 ${
@@ -74,7 +76,7 @@ export default function Navbar({
                 isLightBg ? "brightness-0" : "brightness-0 invert"
               }`}
             />
-          </a>
+          </Link>
 
           {/* Center (Desktop) / Right (Mobile): Dark Menu Pill */}
           {!menuOpen && (
@@ -164,21 +166,14 @@ export default function Navbar({
           {/* Navigation Links */}
           <nav className="mt-4 flex flex-col gap-0.5 lg:mt-6 lg:gap-1">
             {NAV_LINKS.map((item) => (
-              <a
+              <Link
                 key={item.label}
                 href={item.href}
-                onClick={(e) => {
-                  setMenuOpen(false);
-                  if (item.label === "CONTACT") {
-                    e.preventDefault();
-                    setSubmitted(false);
-                    setChatOpen(true);
-                  }
-                }}
+                onClick={() => setMenuOpen(false)}
                 className="block text-[28px] leading-[1.12] font-semibold tracking-[-0.035em] text-[#1A1A1A] uppercase transition hover:text-[#1A34F7] lg:text-[34px]"
               >
                 {item.label}
-              </a>
+              </Link>
             ))}
           </nav>
 
