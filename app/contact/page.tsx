@@ -12,6 +12,7 @@ import {
 } from "@hugeicons/core-free-icons";
 import Navbar from "../components/Navbar";
 import BlurText from "../components/BlurText";
+import FaqSection from "../components/FaqSection";
 import Footer from "../components/Footer";
 
 const INQUIRY_TOPICS = [
@@ -408,6 +409,10 @@ export default function ContactPage() {
           </div>
         </div>
       </section>
+
+      <div className="relative z-20">
+        <FaqSection />
+      </div>
 
       <Footer />
     </main>

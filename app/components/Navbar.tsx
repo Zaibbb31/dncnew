@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { AnimatePresence, motion } from "motion/react";
 import { HugeiconsIcon } from "@hugeicons/react";
 import {
   ArrowRight02Icon,
@@ -17,6 +18,7 @@ import {
 const NAV_LINKS = [
   { label: "HOME", href: "/" },
   { label: "WORK", href: "/work" },
+  { label: "SERVICES", href: "/services" },
   { label: "BLOG", href: "/blogs" },
   { label: "ABOUT", href: "/about" },
   { label: "CONTACT", href: "/contact" },
@@ -79,29 +81,31 @@ export default function Navbar({
           </Link>
 
           {/* Center (Desktop) / Right (Mobile): Dark Menu Pill */}
-          {!menuOpen && (
-            <button
-              type="button"
-              onClick={() => setMenuOpen(true)}
-              aria-expanded={menuOpen}
-              aria-label="Open menu"
-              className="pointer-events-auto inline-flex cursor-pointer items-center gap-3.5 rounded-xl bg-[#1C1E20]/95 px-[18px] py-3 text-white shadow-[0_10px_28px_rgba(15,23,42,0.18)] backdrop-blur-md transition hover:bg-[#111315] active:scale-[0.98] lg:absolute lg:left-1/2 lg:-translate-x-1/2 lg:gap-4"
-            >
-              <span className="text-[13px] font-semibold tracking-[0.06em] uppercase sm:text-[14px]">
-                MENU
-              </span>
-              <span aria-hidden="true" className="h-3.5 w-px bg-white/30" />
-              <span className="hidden text-[15px] font-normal tracking-tight text-white/55 whitespace-nowrap lg:inline">
-                crafting bold ideas for Q2 &apos;26
-              </span>
-              <HugeiconsIcon
-                icon={Menu01Icon}
-                size={18}
-                strokeWidth={2}
-                className="text-white"
-              />
-            </button>
-          )}
+          <button
+            type="button"
+            onClick={() => setMenuOpen(true)}
+            aria-expanded={menuOpen}
+            aria-label="Open menu"
+            className={`inline-flex cursor-pointer items-center gap-3.5 rounded-xl bg-[#1C1E20]/95 px-[18px] py-3 text-white shadow-[0_10px_28px_rgba(15,23,42,0.18)] backdrop-blur-md transition-all duration-300 ease-out hover:bg-[#111315] active:scale-[0.98] lg:absolute lg:left-1/2 lg:-translate-x-1/2 lg:gap-4 ${
+              menuOpen
+                ? "pointer-events-none scale-95 opacity-0"
+                : "pointer-events-auto scale-100 opacity-100"
+            }`}
+          >
+            <span className="text-[13px] font-semibold tracking-[0.06em] uppercase sm:text-[14px]">
+              MENU
+            </span>
+            <span aria-hidden="true" className="h-3.5 w-px bg-white/30" />
+            <span className="hidden text-[15px] font-normal tracking-tight text-white/55 whitespace-nowrap lg:inline">
+              crafting bold ideas for Q2 &apos;26
+            </span>
+            <HugeiconsIcon
+              icon={Menu01Icon}
+              size={18}
+              strokeWidth={2}
+              className="text-white"
+            />
+          </button>
 
           {/* Right (Desktop only): "Have a chat" CTA Pill (white on sky -> black on white) */}
           <button
@@ -137,96 +141,127 @@ export default function Navbar({
       </header>
 
       {/* Expanded White Menu Card (Center pill on desktop, full-width top card on mobile) */}
-      {menuOpen && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label="Site navigation"
-          className="fixed inset-x-4 top-4 z-50 rounded-2xl bg-white p-5 text-[#1A1A1A] shadow-[0_24px_60px_rgba(15,23,42,0.22)] sm:inset-x-6 sm:top-5 lg:inset-x-auto lg:top-5 lg:left-1/2 lg:w-[420px] lg:-translate-x-1/2 lg:p-6"
-        >
-          {/* Card Header */}
-          <div className="flex items-center justify-end gap-3 lg:justify-between">
-            <span className="text-[12px] font-semibold tracking-[0.04em] text-[#1A34F7] uppercase sm:text-[13px]">
-              MENU
-            </span>
-            <span
-              aria-hidden="true"
-              className="h-3.5 w-px bg-[#1A34F7]/25 lg:hidden"
-            />
-            <button
-              type="button"
+      <AnimatePresence>
+        {menuOpen && (
+          <>
+            <motion.div
+              key="nav-backdrop"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
               onClick={() => setMenuOpen(false)}
-              aria-label="Close menu"
-              className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg text-[#1A34F7] transition hover:bg-[#1A34F7]/10"
+              className="fixed inset-0 z-40 bg-slate-950/20 backdrop-blur-[2px]"
+              aria-hidden="true"
+            />
+            <motion.div
+              key="nav-drawer"
+              role="dialog"
+              aria-modal="true"
+              aria-label="Site navigation"
+              initial={{ opacity: 0, y: -14, scale: 0.96 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: -10, scale: 0.97 }}
+              transition={{ duration: 0.34, ease: [0.22, 1, 0.36, 1] }}
+              style={{ transformOrigin: "top center" }}
+              className="fixed inset-x-4 top-4 z-50 rounded-2xl bg-white p-5 text-[#1A1A1A] shadow-[0_24px_60px_rgba(15,23,42,0.22)] sm:inset-x-6 sm:top-5 lg:inset-x-auto lg:top-5 lg:left-1/2 lg:w-[420px] lg:-translate-x-1/2 lg:p-6"
             >
-              <HugeiconsIcon icon={Cancel01Icon} size={18} strokeWidth={2} />
-            </button>
-          </div>
-
-          {/* Navigation Links */}
-          <nav className="mt-4 flex flex-col gap-0.5 lg:mt-6 lg:gap-1">
-            {NAV_LINKS.map((item) => (
-              <Link
-                key={item.label}
-                href={item.href}
-                onClick={() => setMenuOpen(false)}
-                className="block text-[28px] leading-[1.12] font-semibold tracking-[-0.035em] text-[#1A1A1A] uppercase transition hover:text-[#1A34F7] lg:text-[34px]"
-              >
-                {item.label}
-              </Link>
-            ))}
-          </nav>
-
-          {/* Footer: Live Time + Social Icons */}
-          <div className="mt-12 flex items-center justify-between lg:mt-14">
-            <span className="text-xs font-semibold tracking-tight text-[#1A34F7] uppercase lg:text-sm">
-              {currentTime || " "}
-            </span>
-
-            <div className="flex items-center gap-3 lg:gap-1.5">
-              <a
-                href="https://linkedin.com"
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="LinkedIn"
-                className="inline-flex items-center justify-center text-[#1A34F7] transition hover:opacity-80 lg:h-9 lg:w-9 lg:rounded-md lg:bg-[#EAEBEC] lg:hover:bg-[#DFE1E4]"
-              >
-                <HugeiconsIcon
-                  icon={Linkedin01Icon}
-                  size={16}
-                  strokeWidth={1.9}
+              {/* Card Header */}
+              <div className="flex items-center justify-end gap-3 lg:justify-between">
+                <span className="text-[12px] font-semibold tracking-[0.04em] text-[#1A34F7] uppercase sm:text-[13px]">
+                  MENU
+                </span>
+                <span
+                  aria-hidden="true"
+                  className="h-3.5 w-px bg-[#1A34F7]/25 lg:hidden"
                 />
-              </a>
-              <a
-                href="#contact"
-                aria-label="Email"
-                onClick={(e) => {
-                  e.preventDefault();
-                  setMenuOpen(false);
-                  setSubmitted(false);
-                  setChatOpen(true);
-                }}
-                className="inline-flex items-center justify-center text-[#1A34F7] transition hover:opacity-80 lg:h-9 lg:w-9 lg:rounded-md lg:bg-[#EAEBEC] lg:hover:bg-[#DFE1E4]"
-              >
-                <HugeiconsIcon icon={Mail01Icon} size={16} strokeWidth={1.9} />
-              </a>
-              <a
-                href="https://instagram.com"
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="Instagram"
-                className="inline-flex items-center justify-center text-[#1A34F7] transition hover:opacity-80 lg:h-9 lg:w-9 lg:rounded-md lg:bg-[#EAEBEC] lg:hover:bg-[#DFE1E4]"
-              >
-                <HugeiconsIcon
-                  icon={InstagramIcon}
-                  size={16}
-                  strokeWidth={1.9}
-                />
-              </a>
-            </div>
-          </div>
-        </div>
-      )}
+                <button
+                  type="button"
+                  onClick={() => setMenuOpen(false)}
+                  aria-label="Close menu"
+                  className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg text-[#1A34F7] transition hover:bg-[#1A34F7]/10"
+                >
+                  <HugeiconsIcon icon={Cancel01Icon} size={18} strokeWidth={2} />
+                </button>
+              </div>
+
+              {/* Navigation Links */}
+              <nav className="mt-4 flex flex-col gap-0.5 lg:mt-6 lg:gap-1">
+                {NAV_LINKS.map((item, idx) => (
+                  <motion.div
+                    key={item.label}
+                    initial={{ opacity: 0, y: 8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -4 }}
+                    transition={{
+                      duration: 0.28,
+                      delay: 0.04 + idx * 0.03,
+                      ease: [0.22, 1, 0.36, 1],
+                    }}
+                  >
+                    <Link
+                      href={item.href}
+                      onClick={() => setMenuOpen(false)}
+                      className="block text-[28px] leading-[1.12] font-semibold tracking-[-0.035em] text-[#1A1A1A] uppercase transition hover:text-[#1A34F7] lg:text-[34px]"
+                    >
+                      {item.label}
+                    </Link>
+                  </motion.div>
+                ))}
+              </nav>
+
+              {/* Footer: Live Time + Social Icons */}
+              <div className="mt-12 flex items-center justify-between lg:mt-14">
+                <span className="text-xs font-semibold tracking-tight text-[#1A34F7] uppercase lg:text-sm">
+                  {currentTime || " "}
+                </span>
+
+                <div className="flex items-center gap-3 lg:gap-1.5">
+                  <a
+                    href="https://linkedin.com"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="LinkedIn"
+                    className="inline-flex items-center justify-center text-[#1A34F7] transition hover:opacity-80 lg:h-9 lg:w-9 lg:rounded-md lg:bg-[#EAEBEC] lg:hover:bg-[#DFE1E4]"
+                  >
+                    <HugeiconsIcon
+                      icon={Linkedin01Icon}
+                      size={16}
+                      strokeWidth={1.9}
+                    />
+                  </a>
+                  <a
+                    href="#contact"
+                    aria-label="Email"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      setMenuOpen(false);
+                      setSubmitted(false);
+                      setChatOpen(true);
+                    }}
+                    className="inline-flex items-center justify-center text-[#1A34F7] transition hover:opacity-80 lg:h-9 lg:w-9 lg:rounded-md lg:bg-[#EAEBEC] lg:hover:bg-[#DFE1E4]"
+                  >
+                    <HugeiconsIcon icon={Mail01Icon} size={16} strokeWidth={1.9} />
+                  </a>
+                  <a
+                    href="https://instagram.com"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="Instagram"
+                    className="inline-flex items-center justify-center text-[#1A34F7] transition hover:opacity-80 lg:h-9 lg:w-9 lg:rounded-md lg:bg-[#EAEBEC] lg:hover:bg-[#DFE1E4]"
+                  >
+                    <HugeiconsIcon
+                      icon={InstagramIcon}
+                      size={16}
+                      strokeWidth={1.9}
+                    />
+                  </a>
+                </div>
+              </div>
+            </motion.div>
+          </>
+        )}
+      </AnimatePresence>
 
       {/* Have a Chat Modal */}
       {chatOpen && (

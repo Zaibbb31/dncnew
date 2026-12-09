@@ -11,6 +11,7 @@ import {
 } from "@hugeicons/core-free-icons";
 import Navbar from "./components/Navbar";
 import BlogsSection from "./components/BlogsSection";
+import FaqSection from "./components/FaqSection";
 import Footer from "./components/Footer";
 import BlurText from "./components/BlurText";
 
@@ -533,7 +534,7 @@ export default function Home() {
       {/* Scroll Stage: Deep Green Hero with Dripping Liquid Bottom -> Warm Cream 8-Card Pinwheel */}
       <section
         ref={stageRef}
-        className="relative h-[225vh] w-full overflow-x-clip bg-[#FAF2EE] text-slate-950"
+        className="relative h-[225vh] w-full overflow-x-clip bg-[#FFFFFF] text-slate-950"
       >
         <div
           id="work"
@@ -541,7 +542,7 @@ export default function Home() {
           className="pointer-events-none absolute top-[125vh] left-0 h-px w-px"
         />
 
-        <div className="sticky top-0 h-screen w-full overflow-hidden bg-[#FAF2EE]">
+        <div className="sticky top-0 h-screen w-full overflow-hidden bg-[#FFFFFF]">
           {/* LOWER LAYER (Revealed under the dripping green hero): Warm Cream Pinwheel Section */}
           <div
             style={{
@@ -603,31 +604,31 @@ export default function Home() {
               </div>
             </div>
 
-            {/* Center Play-Triangle Badge inside the Pinwheel */}
-            <div className="pointer-events-none relative z-30 my-auto flex items-center justify-center pt-6">
-              <div className="relative flex h-32 w-36 items-center justify-center sm:h-40 sm:w-44">
-                <svg
-                  viewBox="0 0 180 160"
-                  aria-hidden="true"
-                  className="absolute inset-0 h-full w-full drop-shadow-[0_14px_35px_rgba(22,56,40,0.12)]"
-                >
-                  <path
-                    d="M32 14 C 32 4, 44 -2, 54 4 L 164 68 C 174 74, 174 86, 164 92 L 54 156 C 44 162, 32 156, 32 146 Z"
-                    fill="rgba(255,255,255,0.88)"
-                  />
-                </svg>
-                <div className="relative z-10 -ml-3 flex flex-col items-center text-center">
-                  <span className="text-[15px] leading-none font-semibold tracking-tight text-[#163828]/80 uppercase sm:text-lg">
-                    100+
-                  </span>
-                  <span className="mt-0.5 text-[11px] leading-none font-semibold tracking-[0.08em] text-[#163828]/65 uppercase sm:text-xs">
-                    LAUNCHES
-                  </span>
-                </div>
+            <div className="h-4" aria-hidden="true" />
+          </div>
+
+          {/* Center Badge pinned to exact center of the 8-card circle formation */}
+          <div
+            style={{
+              opacity: pinwheelUiOpacity,
+            }}
+            className="pointer-events-none absolute inset-0 z-30 flex items-center justify-center will-change-opacity"
+          >
+            <div
+              style={{
+                transform: `translate3d(0, ${isMobile ? 28 : 42}px, 0)`,
+              }}
+              className="relative flex h-28 w-28 items-center justify-center sm:h-32 sm:w-32"
+            >
+              <div className="flex flex-col items-center justify-center text-center">
+                <span className="text-base leading-none font-semibold tracking-tight text-[#163828] uppercase sm:text-xl">
+                  100+
+                </span>
+                <span className="mt-1 text-[9px] leading-none font-semibold tracking-[0.1em] text-[#163828]/70 uppercase sm:text-[10px]">
+                  LAUNCHES
+                </span>
               </div>
             </div>
-
-            <div className="h-4" aria-hidden="true" />
           </div>
 
           {/* UPPER LAYER: Deep Forest Green Hero + Organic Dripping Liquid Bottom */}
@@ -636,14 +637,14 @@ export default function Home() {
               transform: `translate3d(0, ${-heroExit * 124}vh, 0)`,
               pointerEvents: heroExit > 0.45 ? "none" : "auto",
             }}
-            className="absolute inset-x-0 top-0 z-20 flex h-screen w-full flex-col justify-start bg-[#86CED2] px-5 pt-20 pb-8 text-slate-950 will-change-transform sm:px-8 lg:justify-center lg:px-14 lg:pt-20 lg:pb-10"
+            className="absolute inset-x-0 top-0 z-20 flex h-screen w-full flex-col justify-start bg-[#143728] px-5 pt-20 pb-8 text-white will-change-transform sm:px-8 lg:justify-center lg:px-14 lg:pt-20 lg:pb-10"
           >
             <div className="relative z-10 mx-auto grid w-full max-w-[1360px] grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-10">
               {/* Left Column: Stat Badges (Card stack lives in the shared morphing layer above) */}
               <div className="flex flex-col justify-between lg:col-span-6 lg:min-h-[420px]">
                 <div className="flex flex-wrap gap-6 sm:flex-col sm:gap-4">
                   <div className="flex items-center gap-3">
-                    <span className="flex h-9 w-9 items-center justify-center rounded-lg border border-slate-950/12 bg-white/45 text-slate-950">
+                    <span className="flex h-9 w-9 items-center justify-center rounded-lg border border-white/15 bg-white/10 text-white">
                       <HugeiconsIcon
                         icon={PlayCircle02Icon}
                         size={18}
@@ -651,17 +652,17 @@ export default function Home() {
                       />
                     </span>
                     <div>
-                      <p className="text-[11px] text-slate-900/70">
+                      <p className="text-[11px] text-white/65">
                         Shipped over
                       </p>
-                      <p className="text-sm font-semibold text-slate-950">
+                      <p className="text-sm font-semibold text-white">
                         100+ websites
                       </p>
                     </div>
                   </div>
 
                   <div className="flex items-center gap-3">
-                    <span className="flex h-9 w-9 items-center justify-center rounded-lg border border-slate-950/12 bg-white/45 text-slate-950">
+                    <span className="flex h-9 w-9 items-center justify-center rounded-lg border border-white/15 bg-white/10 text-white">
                       <HugeiconsIcon
                         icon={UserGroupIcon}
                         size={18}
@@ -669,10 +670,10 @@ export default function Home() {
                       />
                     </span>
                     <div>
-                      <p className="text-[11px] text-slate-900/70">
+                      <p className="text-[11px] text-white/65">
                         Trusted by
                       </p>
-                      <p className="text-sm font-semibold text-slate-950">
+                      <p className="text-sm font-semibold text-white">
                         50+ global teams
                       </p>
                     </div>
@@ -701,7 +702,7 @@ export default function Home() {
                     stepDuration={0.35}
                     blur={10}
                     distance={35}
-                    className="text-slate-950"
+                    className="text-[#F4EFE6]"
                   />
                   <span className="flex flex-wrap gap-x-2.5 lg:block">
                     <BlurText
@@ -716,7 +717,7 @@ export default function Home() {
                       stepDuration={0.35}
                       blur={10}
                       distance={35}
-                      className="text-white/95"
+                      className="text-[#8FA59A]"
                     />
                     <BlurText
                       as="span"
@@ -730,7 +731,7 @@ export default function Home() {
                       stepDuration={0.35}
                       blur={10}
                       distance={35}
-                      className="text-slate-950"
+                      className="text-[#F4EFE6]"
                     />
                   </span>
                   <span className="relative inline-flex items-start">
@@ -746,7 +747,7 @@ export default function Home() {
                       stepDuration={0.35}
                       blur={10}
                       distance={35}
-                      className="text-slate-950"
+                      className="text-[#F4EFE6]"
                     />
                     {/* Decorative Red Comic Burst Wedges at Top-Right of BRANDS */}
                     <svg
@@ -772,7 +773,7 @@ export default function Home() {
                   </span>
                 </h1>
 
-                <p className="mt-5 max-w-md text-sm leading-relaxed text-slate-900/80 sm:text-[15px]">
+                <p className="mt-5 max-w-md text-sm leading-relaxed text-white/75 sm:text-[15px]">
                   We craft motion-first websites, bold identities, and digital
                   flagships that make people feel something—and act on it.
                 </p>
@@ -796,7 +797,7 @@ export default function Home() {
             {/* MOBILE: Bottom Horizontal Recent Work Carousel */}
             <div className="relative z-20 -mx-5 mt-6 flex flex-col gap-2.5 sm:-mx-8 lg:hidden">
               <div className="px-5 sm:px-8">
-                <p className="text-[11px] font-semibold tracking-[0.12em] text-slate-950/75 uppercase">
+                <p className="text-[11px] font-semibold tracking-[0.12em] text-white/75 uppercase">
                   RECENT WORK
                 </p>
               </div>
@@ -959,7 +960,7 @@ export default function Home() {
               aria-hidden="true"
               viewBox="0 0 1440 210"
               preserveAspectRatio="none"
-              className="pointer-events-none absolute top-full right-0 left-0 -mt-px h-[120px] w-full text-[#86CED2] sm:h-[165px] lg:h-[205px]"
+              className="pointer-events-none absolute top-full right-0 left-0 -mt-px h-[120px] w-full text-[#143728] sm:h-[165px] lg:h-[205px]"
             >
               <path
                 fill="currentColor"
@@ -1735,6 +1736,10 @@ export default function Home() {
       </section>
 
       <BlogsSection />
+
+      <div className="relative z-20">
+        <FaqSection />
+      </div>
 
       <Footer />
     </main>

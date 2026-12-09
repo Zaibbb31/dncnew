@@ -4,8 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Navbar from "../components/Navbar";
 import BlurText from "../components/BlurText";
+import FaqSection from "../components/FaqSection";
 import Footer from "../components/Footer";
-import MascotHero from "../components/MascotHero";
 
 type StoryToken =
   | { kind: "word"; text: string; italic?: boolean; accent?: string }
@@ -144,13 +144,13 @@ function clamp(value: number, min: number, max: number) {
 }
 
 export default function AboutPage() {
-  const heroRef = useRef<HTMLDivElement>(null);
+  const heroRef = useRef<HTMLElement>(null);
   const storySectionRef = useRef<HTMLElement>(null);
   const clientsSectionRef = useRef<HTMLElement>(null);
   const crewSectionRef = useRef<HTMLElement>(null);
   const tokenRefs = useRef<Array<HTMLSpanElement | null>>([]);
   const clientItemRefs = useRef<Array<HTMLDivElement | null>>([]);
-  const [isLightBg, setIsLightBg] = useState(true);
+  const [isLightBg, setIsLightBg] = useState(false);
 
   useEffect(() => {
     let raf = 0;
@@ -158,9 +158,9 @@ export default function AboutPage() {
     const update = () => {
       const vh = window.innerHeight || 800;
 
-      let light = true;
+      let light = false;
       if (heroRef.current) {
-        light = true;
+        light = heroRef.current.getBoundingClientRect().bottom <= 88;
       }
       if (clientsSectionRef.current) {
         if (clientsSectionRef.current.getBoundingClientRect().top <= 88) {
@@ -235,10 +235,150 @@ export default function AboutPage() {
     <main id="top" className="min-h-screen w-full bg-[#FAF8F5] text-slate-950">
       <Navbar isLightBg={isLightBg} />
 
-      {/* Top Interactive 3D Mascot Hero */}
-      <div ref={heroRef}>
-        <MascotHero />
-      </div>
+      {/* Top Editorial Hero Section */}
+      <section
+        ref={heroRef}
+        className="relative z-20 flex min-h-[88vh] w-full flex-col items-center justify-center overflow-x-clip bg-[#1A34F7] px-5 pt-28 pb-20 text-white sm:min-h-[92vh] sm:px-8 lg:px-14"
+      >
+        {/* Top-Right Orange 8-Petal Asterisk */}
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 120 120"
+          className="pointer-events-none absolute top-[22%] right-[6%] h-16 w-16 text-[#FF4400] sm:top-[24%] sm:right-[8%] sm:h-24 sm:w-24"
+        >
+          {[0, 45, 90, 135].map((angle) => (
+            <rect
+              key={angle}
+              x="51"
+              y="10"
+              width="18"
+              height="100"
+              rx="9"
+              fill="currentColor"
+              transform={`rotate(${angle} 60 60)`}
+            />
+          ))}
+        </svg>
+
+        {/* Bottom-Left Scalloped Pink Smiley Badge */}
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 120 120"
+          className="pointer-events-none absolute bottom-[14%] left-[5%] h-16 w-16 -rotate-12 sm:bottom-[15%] sm:left-[7%] sm:h-24 sm:w-24"
+        >
+          <path
+            d="M60 6 C68 6 72 14 79 16 C86 18 93 13 98 19 C103 25 99 33 102 40 C105 47 114 50 114 58 C114 66 105 69 102 76 C99 83 103 91 98 97 C93 103 86 98 79 100 C72 102 68 110 60 110 C52 110 48 102 41 100 C34 98 27 103 22 97 C17 91 21 83 18 76 C15 69 6 66 6 58 C6 50 15 47 18 40 C21 33 17 25 22 19 C27 13 34 18 41 16 C48 14 52 6 60 6 Z"
+            fill="#FF8AC9"
+          />
+          <ellipse cx="47" cy="52" rx="4.5" ry="7.5" fill="#141619" />
+          <ellipse cx="73" cy="52" rx="4.5" ry="7.5" fill="#141619" />
+          <path
+            d="M42 66 Q60 83 78 66"
+            fill="none"
+            stroke="#141619"
+            strokeWidth="5.5"
+            strokeLinecap="round"
+          />
+        </svg>
+
+        {/* Centered Editorial Copy */}
+        <div className="relative z-10 mx-auto flex max-w-[1040px] flex-col items-center text-center">
+          <div className="mb-5 inline-flex items-center gap-2 text-[11px] font-semibold tracking-[0.14em] text-white uppercase sm:text-xs">
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 24 24"
+              className="h-3.5 w-3.5 text-[#DBFF00]"
+              fill="currentColor"
+            >
+              <path d="M12 0 L14.8 9.2 L24 12 L14.8 14.8 L12 24 L9.2 14.8 L0 12 L9.2 9.2 Z" />
+            </svg>
+            <span>ABOUT</span>
+          </div>
+
+          <h1 className="text-[clamp(2.5rem,6.8vw,5.4rem)] leading-[0.94] font-semibold tracking-[-0.045em] text-white uppercase select-none">
+            <BlurText
+              as="span"
+              text="WE'RE A STUDIO WHO"
+              effect="blur"
+              animateBy="words"
+              direction="top"
+              staggerFrom="start"
+              trigger="load"
+              delay={55}
+              stepDuration={0.35}
+              blur={8}
+              distance={30}
+              className="justify-center"
+            />
+            <BlurText
+              as="span"
+              text="BELIEVES GREAT DESIGN"
+              effect="blur"
+              animateBy="words"
+              direction="top"
+              staggerFrom="start"
+              trigger="load"
+              delay={75}
+              stepDuration={0.35}
+              blur={8}
+              distance={30}
+              className="justify-center"
+            />
+            <span className="flex flex-wrap items-center justify-center gap-x-[0.24em]">
+              <BlurText
+                as="span"
+                text="SHOULD FEEL"
+                effect="blur"
+                animateBy="words"
+                direction="top"
+                staggerFrom="start"
+                trigger="load"
+                delay={95}
+                stepDuration={0.35}
+                blur={8}
+                distance={30}
+                className="justify-center"
+              />
+              <BlurText
+                as="span"
+                text="OBVIOUS."
+                effect="blur"
+                animateBy="letters"
+                direction="top"
+                staggerFrom="start"
+                trigger="load"
+                delay={110}
+                stepDuration={0.35}
+                blur={8}
+                distance={30}
+                className="justify-center text-[#DBFF00]"
+              />
+            </span>
+          </h1>
+
+          <p className="mt-6 max-w-xl text-sm leading-relaxed text-white/85 sm:text-base">
+            Not because it&apos;s simple, but because every pixel, motion, and
+            decision has a reason.
+          </p>
+
+          <span className="mt-12 inline-flex items-center rounded-full bg-[#DBFF00] px-4 py-1 text-xs font-semibold tracking-tight text-slate-950 shadow-sm">
+            DesignnCode
+          </span>
+        </div>
+
+        {/* Organic Melted / Dripping Liquid Bottom Edge (matching Homepage Hero) */}
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 1440 210"
+          preserveAspectRatio="none"
+          className="pointer-events-none absolute top-full right-0 left-0 -mt-px h-[120px] w-full text-[#1A34F7] sm:h-[165px] lg:h-[205px]"
+        >
+          <path
+            fill="currentColor"
+            d="M0,0 L1440,0 L1440,68 C1412,92 1368,88 1344,58 C1324,34 1296,42 1288,78 C1278,124 1228,128 1212,74 C1198,28 1152,32 1138,88 C1122,152 1068,154 1052,92 C1040,44 1004,36 986,78 C968,120 924,118 906,66 C890,22 850,24 836,72 C820,126 772,164 736,154 C700,144 686,84 662,60 C634,32 590,42 574,94 C556,152 508,158 492,98 C478,46 436,44 416,104 C394,170 338,202 302,188 C264,174 268,96 244,64 C216,28 168,38 148,88 C126,142 74,144 52,88 C36,48 16,42 0,58 Z"
+          />
+        </svg>
+      </section>
 
       {/* Sticky Scroll-Scrubbed Narrative Section (Pins until last word reaches 100% opacity) */}
       <section
@@ -409,6 +549,10 @@ export default function AboutPage() {
           </div>
         </div>
       </section>
+
+      <div className="relative z-20">
+        <FaqSection />
+      </div>
 
       <Footer />
     </main>
