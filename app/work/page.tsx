@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import Image from "next/image";
 import Navbar from "../components/Navbar";
 import BlurText from "../components/BlurText";
@@ -224,96 +224,125 @@ function smootherstep(t: number) {
 export default function WorkPage() {
   const heroWrapRef = useRef<HTMLElement>(null);
   const heroScrollRef = useRef(0);
+  const ringsLayerRef = useRef<HTMLDivElement>(null);
+  const titleLayerRef = useRef<HTMLDivElement>(null);
   const upperRingRef = useRef<HTMLDivElement>(null);
   const lowerRingRef = useRef<HTMLDivElement>(null);
   const cardRefs = useRef<Array<HTMLElement | null>>([]);
-  const [heroScrollProgress, setHeroScrollProgress] = useState(0);
-  const [viewport, setViewport] = useState({ vw: 1280, vh: 800 });
-  const [cardProgress, setCardProgress] = useState<number[]>(() =>
-    WORK_GRID_PROJECTS.map(() => 0),
-  );
+  const cardInnerRefs = useRef<Array<HTMLDivElement | null>>([]);
 
-  // Continuous 3D orbital rotation + scroll-driven spiral burst for hero rings
+  // Continuous 3D orbital rotation + direct DOM scroll-driven spiral burst (zero React re-renders)
   useEffect(() => {
     let angle = 0;
     let last = performance.now();
-    let raf = 0;
+    let spinRaf = 0;
+    let scrollRaf = 0;
+    let vw = window.innerWidth || 1280;
+    let vh = window.innerHeight || 800;
 
-    const tick = (now: number) => {
-      const dt = Math.min(0.05, (now - last) / 1000);
-      last = now;
-      angle = (angle + dt * 14) % 360;
-
-      const s = smootherstep(heroScrollRef.current);
-      const spinBoost = s * 260;
-      const ringScale = 1 + s * 0.48;
-
-      if (upperRingRef.current) {
-        upperRingRef.current.style.transform = `translate3d(0, ${-120 - s * 70}px, 0) rotateY(${angle + spinBoost}deg) scale(${ringScale})`;
-      }
-      if (lowerRingRef.current) {
-        lowerRingRef.current.style.transform = `translate3d(0, ${90 + s * 70}px, 0) rotateY(${-angle * 0.85 + 24 - spinBoost}deg) scale(${ringScale})`;
-      }
-
-      raf = requestAnimationFrame(tick);
-    };
-
-    raf = requestAnimationFrame(tick);
-
-    return () => {
-      cancelAnimationFrame(raf);
-    };
-  }, []);
-
-  // Scroll-driven hero burst & full-screen spiral entry into 2-column grid
-  useEffect(() => {
-    let raf = 0;
-
-    const measure = () => {
-      const vw = window.innerWidth || 1280;
-      const vh = window.innerHeight || 800;
-      setViewport({ vw, vh });
-
+    const applyScrollTransforms = () => {
       if (heroWrapRef.current) {
         const rect = heroWrapRef.current.getBoundingClientRect();
         const scrollable = Math.max(1, rect.height - vh);
         const p = clamp(-rect.top / scrollable, 0, 1);
         heroScrollRef.current = p;
-        setHeroScrollProgress(p);
+
+        const titleFade = 1 - smootherstep(clamp(p / 0.45, 0, 1));
+        const ringsFade = 1 - smootherstep(clamp((p - 0.25) / 0.6, 0, 1));
+
+        if (ringsLayerRef.current) {
+          ringsLayerRef.current.style.opacity = String(ringsFade);
+          ringsLayerRef.current.style.pointerEvents =
+            ringsFade > 0.15 ? "auto" : "none";
+        }
+        if (titleLayerRef.current) {
+          titleLayerRef.current.style.opacity = String(titleFade);
+          titleLayerRef.current.style.transform = `scale(${1 - (1 - titleFade) * 0.08})`;
+        }
       }
 
-      const nextProgress = WORK_GRID_PROJECTS.map((_, idx) => {
+      const startY = vh * 1.32;
+      const endY = vh * 0.48;
+      const span = Math.max(1, startY - endY);
+
+      for (let idx = 0; idx < WORK_GRID_PROJECTS.length; idx++) {
         const el = cardRefs.current[idx];
-        if (!el) return 0;
+        const inner = cardInnerRefs.current[idx];
+        if (!el || !inner) continue;
+
         const rect = el.getBoundingClientRect();
-        const startY = vh * 1.32;
-        const endY = vh * 0.48;
-        return clamp((startY - rect.top) / (startY - endY), 0, 1);
-      });
-      setCardProgress(nextProgress);
+        const raw = clamp((startY - rect.top) / span, 0, 1);
+        const p = smootherstep(raw);
+
+        if (p >= 0.999) {
+          inner.style.transform = "translate3d(0px, 0px, 0) scale(1) rotate(0deg)";
+          inner.style.opacity = "1";
+          continue;
+        }
+
+        const project = WORK_GRID_PROJECTS[idx];
+        const orbitRad =
+          ((project.orbitOffset + (1 - p) * 320) * Math.PI) / 180;
+        const orbitScale = project.orbitRadius / 280;
+        const rx = (1 - p) * vw * 0.48 * orbitScale;
+        const ry = (1 - p) * vh * 0.46 * orbitScale;
+        const tx = Math.cos(orbitRad) * rx;
+        const ty = Math.sin(orbitRad) * ry;
+        const sc = 1 + project.fromScale * (1 - p);
+        const rot = project.fromRotate * (1 - p);
+
+        inner.style.transform = `translate3d(${tx}px, ${ty}px, 0) scale(${sc}) rotate(${rot}deg)`;
+        inner.style.opacity = String(p);
+      }
+    };
+
+    const tick = (now: number) => {
+      const dt = Math.min(0.05, (now - last) / 1000);
+      last = now;
+
+      if (heroScrollRef.current < 0.96) {
+        angle = (angle + dt * 14) % 360;
+        const s = smootherstep(heroScrollRef.current);
+        const spinBoost = s * 260;
+        const ringScale = 1 + s * 0.48;
+
+        if (upperRingRef.current) {
+          upperRingRef.current.style.transform = `translate3d(0, ${-120 - s * 70}px, 0) rotateY(${angle + spinBoost}deg) scale(${ringScale})`;
+        }
+        if (lowerRingRef.current) {
+          lowerRingRef.current.style.transform = `translate3d(0, ${90 + s * 70}px, 0) rotateY(${-angle * 0.85 + 24 - spinBoost}deg) scale(${ringScale})`;
+        }
+      }
+
+      spinRaf = requestAnimationFrame(tick);
     };
 
     const onScroll = () => {
-      if (raf) return;
-      raf = requestAnimationFrame(() => {
-        raf = 0;
-        measure();
+      if (scrollRaf) return;
+      scrollRaf = requestAnimationFrame(() => {
+        scrollRaf = 0;
+        applyScrollTransforms();
       });
     };
 
-    measure();
+    const onResize = () => {
+      vw = window.innerWidth || 1280;
+      vh = window.innerHeight || 800;
+      applyScrollTransforms();
+    };
+
+    applyScrollTransforms();
+    spinRaf = requestAnimationFrame(tick);
     window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll);
+    window.addEventListener("resize", onResize, { passive: true });
+
     return () => {
-      cancelAnimationFrame(raf);
+      cancelAnimationFrame(spinRaf);
+      cancelAnimationFrame(scrollRaf);
       window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
+      window.removeEventListener("resize", onResize);
     };
   }, []);
-
-  const titleFade = 1 - smootherstep(clamp(heroScrollProgress / 0.45, 0, 1));
-  const ringsFade =
-    1 - smootherstep(clamp((heroScrollProgress - 0.25) / 0.6, 0, 1));
 
   return (
     <main id="top" className="min-h-screen w-full bg-white text-slate-950">
@@ -322,10 +351,7 @@ export default function WorkPage() {
       {/* 3D Revolving Projects Hero Section (spins & fans out into grid on scroll) */}
       <section ref={heroWrapRef} className="relative h-[155vh] w-full bg-white">
         <div
-          style={{
-            opacity: ringsFade,
-            pointerEvents: ringsFade > 0.15 ? "auto" : "none",
-          }}
+          ref={ringsLayerRef}
           className="sticky top-0 flex h-screen w-full items-center justify-center overflow-hidden bg-white pt-20 will-change-opacity"
         >
           {/* 3D Perspective Stage */}
@@ -432,10 +458,7 @@ export default function WorkPage() {
 
           {/* Centered Bold Headline */}
           <div
-            style={{
-              opacity: titleFade,
-              transform: `scale(${1 - (1 - titleFade) * 0.08})`,
-            }}
+            ref={titleLayerRef}
             className="relative z-20 mx-auto max-w-4xl px-4 text-center will-change-[transform,opacity]"
           >
             <h1 className="text-[clamp(2.35rem,6.4vw,5.4rem)] leading-[0.94] font-semibold tracking-[-0.04em] text-slate-950 uppercase drop-shadow-[0_4px_24px_rgba(255,255,255,0.9)]">
@@ -476,35 +499,21 @@ export default function WorkPage() {
       <section className="relative z-20 -mt-[36vh] overflow-x-clip bg-transparent px-4 pt-12 pb-24 sm:px-6 sm:pb-28 lg:px-10 lg:pb-32">
         <div className="mx-auto w-full max-w-[1280px]">
           <div className="grid grid-cols-1 gap-x-10 gap-y-16 md:grid-cols-2 lg:gap-x-14 lg:gap-y-24">
-            {WORK_GRID_PROJECTS.map((project, idx) => {
-              const p = smootherstep(cardProgress[idx] ?? 0);
-              const orbitRad =
-                ((project.orbitOffset + (1 - p) * 320) * Math.PI) / 180;
-              const orbitScale = project.orbitRadius / 280;
-              const rx = (1 - p) * viewport.vw * 0.48 * orbitScale;
-              const ry = (1 - p) * viewport.vh * 0.46 * orbitScale;
-              const tx = Math.cos(orbitRad) * rx;
-              const ty = Math.sin(orbitRad) * ry;
-              const sc = 1 + project.fromScale * (1 - p);
-              const rot = project.fromRotate * (1 - p);
-              const blurPx = (1 - p) * 10;
-
-              return (
-                <article
-                  key={project.id}
+            {WORK_GRID_PROJECTS.map((project, idx) => (
+              <article
+                key={project.id}
+                ref={(el) => {
+                  cardRefs.current[idx] = el;
+                }}
+                className={idx % 2 === 1 ? "md:mt-20 lg:mt-24" : ""}
+              >
+                <div
                   ref={(el) => {
-                    cardRefs.current[idx] = el;
+                    cardInnerRefs.current[idx] = el;
                   }}
-                  className={idx % 2 === 1 ? "md:mt-20 lg:mt-24" : ""}
+                  style={{ opacity: 0 }}
+                  className="group will-change-[transform,opacity]"
                 >
-                  <div
-                    style={{
-                      transform: `translate3d(${tx}px, ${ty}px, 0) scale(${sc}) rotate(${rot}deg)`,
-                      opacity: p,
-                      filter: blurPx > 0.2 ? `blur(${blurPx}px)` : "none",
-                    }}
-                    className="group will-change-[transform,opacity,filter]"
-                  >
                     <div className="relative aspect-[16/10] w-full overflow-hidden rounded-xl border-[6px] border-[#141619] bg-[#141619] shadow-[0_24px_60px_rgba(15,23,42,0.12)] sm:border-[8px]">
                       <Image
                         src={project.image}
@@ -535,8 +544,7 @@ export default function WorkPage() {
                     </div>
                   </div>
                 </article>
-              );
-            })}
+              ))}
           </div>
         </div>
       </section>
