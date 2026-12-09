@@ -5,7 +5,7 @@ import BlurText from "./BlurText";
 
 const HELPFUL_LINKS = [
   { label: "Work", href: "/work" },
-  { label: "About", href: "#about" },
+  { label: "About", href: "/about" },
   { label: "Careers", href: "#insights" },
   { label: "Blog", href: "/blogs" },
   { label: "Contact", href: "/contact" },
