@@ -9,6 +9,7 @@ import Navbar from "../components/Navbar";
 import BlurText from "../components/BlurText";
 import FaqSection from "../components/FaqSection";
 import Footer from "../components/Footer";
+import { SERVICES_DATA } from "../lib/services";
 
 interface ServiceHighlight {
   id: string;
@@ -50,75 +51,6 @@ const SERVICE_HIGHLIGHTS: ServiceHighlight[] = [
     titleBottom: "Custom",
     description:
       "Every engagement is shaped around the brand, audience, and problem at hand.",
-  },
-];
-
-interface CoreService {
-  num: string;
-  title: string;
-  capabilities: string[];
-}
-
-const CORE_SERVICES: CoreService[] = [
-  {
-    num: "01",
-    title: "Branding",
-    capabilities: [
-      "Brand Strategy,",
-      "Visual Identity,",
-      "Logo Systems,",
-      "Art Direction",
-    ],
-  },
-  {
-    num: "02",
-    title: "UX Design",
-    capabilities: [
-      "Prototyping,",
-      "Accessibility,",
-      "Interface Design,",
-      "Design Systems",
-    ],
-  },
-  {
-    num: "03",
-    title: "Digital Builds",
-    capabilities: [
-      "Website Development,",
-      "Mobile Apps,",
-      "CMS Setup,",
-      "Security",
-    ],
-  },
-  {
-    num: "04",
-    title: "Motion & 3D",
-    capabilities: [
-      "Scroll Choreography,",
-      "Interactive WebGL,",
-      "3D Product Stages,",
-      "Micro-Interactions",
-    ],
-  },
-  {
-    num: "05",
-    title: "AI & Systems",
-    capabilities: [
-      "AI Workflows,",
-      "Smart Interfaces,",
-      "Custom Tooling,",
-      "Automation",
-    ],
-  },
-  {
-    num: "06",
-    title: "Growth & Launch",
-    capabilities: [
-      "Launch Campaigns,",
-      "Conversion Audits,",
-      "Performance Tuning,",
-      "Ongoing Support",
-    ],
   },
 ];
 
@@ -299,10 +231,10 @@ export default function ServicesPage() {
             </div>
 
             <div className="mt-12 grid grid-cols-1 gap-y-12 md:grid-cols-3 md:gap-x-8 md:gap-y-16">
-              {CORE_SERVICES.map((service) => (
+              {SERVICES_DATA.map((service) => (
                 <Link
-                  key={service.num}
-                  href="/contact"
+                  key={service.slug}
+                  href={`/services/${service.slug}`}
                   className="group flex min-h-[260px] flex-col justify-between border-l border-slate-200 pl-6 transition-colors duration-300 hover:border-slate-950 sm:min-h-[310px] sm:pl-8"
                 >
                   <div>

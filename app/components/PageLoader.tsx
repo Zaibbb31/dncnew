@@ -10,35 +10,17 @@ export default function PageLoader() {
   useEffect(() => {
     let minTimer = 0;
     let hideTimer = 0;
-    let minElapsed = false;
-    let pageLoaded = document.readyState === "complete";
 
-    const tryDismiss = () => {
-      if (!minElapsed || !pageLoaded) return;
+    minTimer = window.setTimeout(() => {
       setFading(true);
       hideTimer = window.setTimeout(() => {
         setVisible(false);
-      }, 450);
-    };
-
-    minTimer = window.setTimeout(() => {
-      minElapsed = true;
-      tryDismiss();
-    }, 1400);
-
-    const onLoad = () => {
-      pageLoaded = true;
-      tryDismiss();
-    };
-
-    if (!pageLoaded) {
-      window.addEventListener("load", onLoad, { once: true });
-    }
+      }, 300);
+    }, 450);
 
     return () => {
       window.clearTimeout(minTimer);
       window.clearTimeout(hideTimer);
-      window.removeEventListener("load", onLoad);
     };
   }, []);
 
@@ -48,7 +30,7 @@ export default function PageLoader() {
     <div
       aria-busy="true"
       aria-label="Loading page"
-      className={`fixed inset-0 z-[100] flex items-center justify-center bg-white transition-opacity duration-500 ease-out ${
+      className={`fixed inset-0 z-[100] flex items-center justify-center bg-white transition-opacity duration-300 ease-out ${
         fading ? "pointer-events-none opacity-0" : "opacity-100"
       }`}
     >

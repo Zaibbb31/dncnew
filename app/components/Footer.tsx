@@ -148,7 +148,15 @@ export default function Footer() {
 
         {/* Bottom Copyright Row */}
         <div className="mt-14 flex flex-col gap-3 pt-4 text-xs text-white/45 sm:mt-16 sm:flex-row sm:items-center sm:justify-between">
-          <p>© 2026 DesignnCode Studio. Crafted with obsession &amp; soul.</p>
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+            <p>© 2026 DesignnCode Studio. Crafted with obsession &amp; soul.</p>
+            <Link
+              href="/privacy-policy"
+              className="transition-colors hover:text-white/80"
+            >
+              Privacy Policy
+            </Link>
+          </div>
           <a
             href="#top"
             className="w-fit transition-colors hover:text-white/80"

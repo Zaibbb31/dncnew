@@ -21,7 +21,7 @@ const DEFAULT_FAQS: FaqItem[] = [
     num: "02",
     question: "What services does your agency offer?",
     answer:
-      "We craft brand systems, UX/UI design, Next.js & creative web builds, interactive 3D/WebGL experiences, AI-powered interfaces, and conversion-focused launch flagships.",
+      "We specialize in Shopify Stores, WordPress Websites, Custom Code Websites (Next.js, motion & 3D), UI/UX Design, and complete Branding systems.",
   },
   {
     num: "03",

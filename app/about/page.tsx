@@ -247,7 +247,7 @@ export default function AboutPage() {
       {/* Top Editorial Hero Section */}
       <section
         ref={heroRef}
-        className="relative z-20 flex min-h-[88vh] w-full flex-col items-center justify-center overflow-x-clip bg-[#263BBF] px-5 pt-28 pb-20 text-white sm:min-h-[92vh] sm:px-8 lg:px-14"
+        className="relative z-20 flex min-h-[88vh] w-full flex-col items-center justify-center overflow-x-clip bg-[#1B1F2A] px-5 pt-28 pb-20 text-white sm:min-h-[92vh] sm:px-8 lg:px-14"
       >
         {/* Top-Right Orange 8-Petal Asterisk */}
         <svg
@@ -369,10 +369,6 @@ export default function AboutPage() {
             Not because it&apos;s simple, but because every pixel, motion, and
             decision has a reason.
           </p>
-
-          <span className="mt-12 inline-flex items-center rounded-full bg-[#D8E66B] px-4 py-1 text-xs font-semibold tracking-tight text-slate-950 shadow-sm">
-            DesignnCode
-          </span>
         </div>
 
         {/* Organic Melted / Dripping Liquid Bottom Edge (matching Homepage Hero) */}
@@ -380,7 +376,7 @@ export default function AboutPage() {
           aria-hidden="true"
           viewBox="0 0 1440 210"
           preserveAspectRatio="none"
-          className="pointer-events-none absolute top-full right-0 left-0 -mt-px h-[120px] w-full text-[#263BBF] sm:h-[165px] lg:h-[205px]"
+          className="pointer-events-none absolute top-full right-0 left-0 -mt-px h-[120px] w-full text-[#1B1F2A] sm:h-[165px] lg:h-[205px]"
         >
           <path
             fill="currentColor"
