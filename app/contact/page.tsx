@@ -6,7 +6,6 @@ import { HugeiconsIcon } from "@hugeicons/react";
 import {
   ArrowLeft02Icon,
   ArrowRight02Icon,
-  Clock01Icon,
   StarIcon,
   Tick02Icon,
 } from "@hugeicons/core-free-icons";
@@ -91,7 +90,7 @@ export default function ContactPage() {
     <main id="top" className="min-h-screen w-full bg-white text-slate-950">
       <Navbar isLightBg />
 
-      <section className="mx-auto w-full max-w-[1280px] px-4 pt-28 pb-20 sm:px-6 sm:pt-32 sm:pb-24 lg:px-10 lg:pb-28">
+      <section className="mx-auto mt-[15px] mb-[15px] w-full max-w-[1280px] px-4 pt-28 pb-10 sm:px-6 sm:pt-32 sm:pb-12 lg:px-10">
         <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-14">
           {/* Left Column: Interactive 2-Step Inquiry Flow */}
           <div className="flex flex-col justify-between lg:col-span-7">
@@ -288,57 +287,54 @@ export default function ContactPage() {
                 ))}
               </div>
             </div>
-
-            {/* Bottom Trust Stats */}
-            <div className="mt-8">
-              <div className="grid w-fit grid-cols-2 overflow-hidden rounded-lg border border-slate-200 bg-[#F9F8F6]">
-                <div className="border-r border-slate-200 px-5 py-3.5">
-                  <div className="flex items-center gap-2 text-base font-semibold text-slate-950">
-                    <span>24 h</span>
-                    <HugeiconsIcon
-                      icon={Clock01Icon}
-                      size={14}
-                      className="text-slate-500"
-                    />
-                  </div>
-                  <p className="mt-0.5 text-[11px] text-slate-500">
-                    Response time
-                  </p>
-                </div>
-
-                <div className="px-5 py-3.5">
-                  <div className="flex items-center gap-2 text-base font-semibold text-slate-950">
-                    <span>100%</span>
-                    <span className="inline-flex h-4 w-4 items-center justify-center rounded-[3px] bg-[#263BBF] text-white">
-                      <HugeiconsIcon
-                        icon={Tick02Icon}
-                        size={11}
-                        strokeWidth={2.5}
-                      />
-                    </span>
-                  </div>
-                  <p className="mt-0.5 text-[11px] text-slate-500">
-                    Non-binding
-                  </p>
-                </div>
-              </div>
-            </div>
           </div>
 
           {/* Right Column: Social Proof & Featured Client Card */}
           <div className="flex flex-col lg:col-span-5">
             {/* Top Google Rating Strip */}
-            <div className="overflow-hidden rounded-lg border border-slate-200 bg-[#F9F8F6] px-5 py-4">
-              <div className="flex items-center gap-1.5 text-lg font-semibold text-slate-950">
-                <span>5.0</span>
-                <HugeiconsIcon
-                  icon={StarIcon}
-                  size={15}
-                  className="text-[#DC4A20]"
+            <a
+              href="https://share.google/qgrLGgRaGvjzn0qs5"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="group flex items-center justify-between gap-4 overflow-hidden rounded-lg border border-slate-200 bg-[#F9F8F6] px-5 py-4 transition-colors hover:border-slate-300 hover:bg-[#F3F1EC]"
+            >
+              <div>
+                <div className="flex items-center gap-2">
+                  <span className="text-lg font-semibold text-slate-950">
+                    5.0
+                  </span>
+                  <div className="flex items-center gap-0.5 text-[#F59E0B]">
+                    {[0, 1, 2, 3, 4].map((star) => (
+                      <HugeiconsIcon
+                        key={star}
+                        icon={StarIcon}
+                        size={14}
+                        className="fill-[#F59E0B] text-[#F59E0B]"
+                      />
+                    ))}
+                  </div>
+                </div>
+                <p className="mt-0.5 flex items-center gap-1 text-xs text-slate-500 transition-colors group-hover:text-slate-800">
+                  <span>Google Reviews</span>
+                  <HugeiconsIcon
+                    icon={ArrowRight02Icon}
+                    size={12}
+                    strokeWidth={2}
+                    className="transition-transform group-hover:translate-x-0.5"
+                  />
+                </p>
+              </div>
+
+              <div className="relative h-7 w-24 shrink-0">
+                <Image
+                  src="/Google_2026_logo.svg.webp"
+                  alt="Google"
+                  fill
+                  sizes="96px"
+                  className="object-contain object-right"
                 />
               </div>
-              <p className="mt-0.5 text-xs text-slate-500">at Google</p>
-            </div>
+            </a>
 
             {/* Testimonial + Preview Frame */}
             <div className="mt-4 flex flex-1 flex-col justify-between overflow-hidden rounded-xl border border-slate-200 bg-[#F9F8F6]">

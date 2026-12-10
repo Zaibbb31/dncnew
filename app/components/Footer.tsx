@@ -20,7 +20,7 @@ const SOCIAL_LINKS = [
 
 export default function Footer() {
   return (
-    <footer className="relative z-20 w-full overflow-hidden bg-[#111214] text-white">
+    <footer className="relative z-20 mt-[15px] w-full overflow-hidden bg-[#111214] text-white">
       {/* Subtle Dotted Swirl Texture */}
       <div
         aria-hidden="true"
@@ -36,7 +36,7 @@ export default function Footer() {
         }}
       />
 
-      <div className="relative z-10 mx-auto w-full max-w-[1440px] px-5 pt-20 pb-8 sm:px-8 sm:pt-24 lg:px-12 lg:pt-28 lg:pb-10">
+      <div className="relative z-10 mx-auto w-full max-w-[1440px] px-5 pt-14 pb-8 sm:px-8 sm:pt-16 lg:px-12 lg:pt-18 lg:pb-10">
         {/* Main Split Row */}
         <div className="flex flex-col justify-between gap-12 lg:flex-row lg:items-start">
           {/* Left: Giant Stacked Brand Wordmark */}

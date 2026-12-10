@@ -13,7 +13,7 @@ export default function BlogsSection() {
   return (
     <section
       id="insights"
-      className="relative z-20 w-full bg-white px-4 py-20 text-slate-950 sm:px-6 sm:py-24 lg:px-10 lg:py-28"
+      className="relative z-20 mt-[15px] mb-[15px] w-full bg-white px-4 py-10 text-slate-950 sm:px-6 sm:py-12 lg:px-10"
     >
       <div className="mx-auto w-full max-w-[1280px]">
         {/* Header Row */}

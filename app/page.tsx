@@ -4,11 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { HugeiconsIcon } from "@hugeicons/react";
-import {
-  ArrowRight02Icon,
-  PlayCircle02Icon,
-  UserGroupIcon,
-} from "@hugeicons/core-free-icons";
+import { ArrowRight02Icon } from "@hugeicons/core-free-icons";
 import Navbar from "./components/Navbar";
 import BlogsSection from "./components/BlogsSection";
 import FaqSection from "./components/FaqSection";
@@ -187,13 +183,15 @@ const BLOWN_AWAY_PROJECTS = [
 
 interface BentoCardConfig {
   id: string;
-  spanClass: string;
-  title: string;
-  subtitle?: string;
-  mediaType: "image" | "video";
-  src: string;
-  imagePosition?: string;
-  darkOverlay?: boolean;
+  figure: string;
+  label: string;
+  description: string;
+  eyebrow: string;
+  bgClass: string;
+  textClass: string;
+  eyebrowClass: string;
+  figureClass: string;
+  descClass: string;
   startAt: number;
   orbitOffset: number;
   orbitRadius: number;
@@ -203,119 +201,76 @@ interface BentoCardConfig {
 
 const BENTO_CARDS: BentoCardConfig[] = [
   {
-    id: "bento-1",
-    spanClass: "col-span-2 md:col-span-4",
-    title: "YOUR STORY, UNFORGETTABLE.",
-    subtitle: "DESIGNNCODE",
-    mediaType: "image",
-    src: "/hero.jpg",
-    imagePosition: "object-center",
-    darkOverlay: true,
+    id: "trust-1",
+    eyebrow: "01 · TRACK RECORD",
+    figure: "100+",
+    label: "Websites Delivered",
+    description:
+      "Custom builds, Shopify stores, and digital flagships shipped worldwide.",
+    bgClass: "bg-[#143728]",
+    textClass: "text-white",
+    eyebrowClass: "text-white/60",
+    figureClass: "text-[#D8E66B]",
+    descClass: "text-white/75",
     startAt: 0.71,
-    orbitOffset: 190,
+    orbitOffset: 195,
     orbitRadius: 270,
-    fromScale: 0.25,
-    fromRotate: -18,
-  },
-  {
-    id: "bento-2",
-    spanClass: "col-span-1 md:col-span-2",
-    title: "SOUL",
-    mediaType: "image",
-    src: "/herobg.jpg",
-    imagePosition: "object-bottom",
-    darkOverlay: true,
-    startAt: 0.725,
-    orbitOffset: 245,
-    orbitRadius: 290,
-    fromScale: 0.28,
-    fromRotate: 22,
-  },
-  {
-    id: "bento-3",
-    spanClass: "col-span-2 md:col-span-4",
-    title: "CINEMA-GRADE CRAFT WITHOUT THE STUDIO BLOAT.",
-    subtitle: "MOTION REEL",
-    mediaType: "image",
-    src: "/hero.jpg",
-    imagePosition: "object-top",
-    darkOverlay: true,
-    startAt: 0.74,
-    orbitOffset: 300,
-    orbitRadius: 260,
-    fromScale: 0.26,
+    fromScale: 0.24,
     fromRotate: -16,
   },
   {
-    id: "bento-4",
-    spanClass: "col-span-1 md:col-span-2",
-    title: "SPARK",
-    mediaType: "image",
-    src: "/herobg.jpg",
-    imagePosition: "object-center",
-    darkOverlay: false,
-    startAt: 0.755,
-    orbitOffset: 350,
-    orbitRadius: 300,
-    fromScale: 0.24,
-    fromRotate: 20,
-  },
-  {
-    id: "bento-5",
-    spanClass: "col-span-1 md:col-span-2",
-    title: "HEART",
-    mediaType: "image",
-    src: "/hero.jpg",
-    imagePosition: "object-bottom",
-    darkOverlay: true,
-    startAt: 0.745,
-    orbitOffset: 145,
-    orbitRadius: 280,
-    fromScale: 0.25,
-    fromRotate: 18,
-  },
-  {
-    id: "bento-6",
-    spanClass: "col-span-2 md:col-span-4",
-    title: "BUILT TO MOVE PEOPLE",
-    subtitle: "INTERACTION",
-    mediaType: "image",
-    src: "/herobg.jpg",
-    imagePosition: "object-center",
-    darkOverlay: false,
+    id: "trust-2",
+    eyebrow: "02 · PARTNERSHIPS",
+    figure: "50+",
+    label: "Global Teams",
+    description:
+      "Ambitious startups and established brands trusting us from spark to launch.",
+    bgClass: "bg-[#DC4A20]",
+    textClass: "text-white",
+    eyebrowClass: "text-white/70",
+    figureClass: "text-white",
+    descClass: "text-white/85",
     startAt: 0.73,
-    orbitOffset: 95,
-    orbitRadius: 260,
-    fromScale: 0.28,
-    fromRotate: -20,
-  },
-  {
-    id: "bento-7",
-    spanClass: "col-span-2 md:col-span-4",
-    title: "MORE THAN PIXELS",
-    subtitle: "FEATURED FILM",
-    mediaType: "video",
-    src: "/DesignnCode-Ad-20s-1920x1080.mp4",
-    darkOverlay: true,
-    startAt: 0.76,
-    orbitOffset: 45,
-    orbitRadius: 275,
-    fromScale: 0.26,
+    orbitOffset: 305,
+    orbitRadius: 265,
+    fromScale: 0.25,
     fromRotate: 16,
   },
   {
-    id: "bento-8",
-    spanClass: "col-span-1 md:col-span-2",
-    title: "PULSE",
-    mediaType: "image",
-    src: "/hero.jpg",
-    imagePosition: "object-center",
-    darkOverlay: true,
-    startAt: 0.775,
-    orbitOffset: 10,
-    orbitRadius: 295,
+    id: "trust-3",
+    eyebrow: "03 · RELIABILITY",
+    figure: "98%",
+    label: "Client Retention",
+    description:
+      "Long-term creative and engineering partnerships built on real outcomes.",
+    bgClass: "bg-[#263BBF]",
+    textClass: "text-white",
+    eyebrowClass: "text-white/65",
+    figureClass: "text-[#D8E66B]",
+    descClass: "text-white/80",
+    startAt: 0.75,
+    orbitOffset: 135,
+    orbitRadius: 275,
     fromScale: 0.24,
-    fromRotate: -22,
+    fromRotate: 14,
+  },
+  {
+    id: "trust-4",
+    eyebrow: "04 · IMPACT",
+    figure: "3.4×",
+    label: "Avg. Conversion Lift",
+    description:
+      "Motion-first UX engineered to turn first-time visitors into loyal buyers.",
+    bgClass: "bg-[#E5E9EE]",
+    textClass: "text-slate-950",
+    eyebrowClass: "text-slate-500",
+    figureClass: "text-[#143728]",
+    descClass: "text-slate-600",
+    startAt: 0.77,
+    orbitOffset: 35,
+    orbitRadius: 280,
+    fromScale: 0.25,
+    fromRotate: -14,
   },
 ];
 
@@ -344,7 +299,7 @@ interface LayoutMetrics {
 export default function Home() {
   const [activeCard, setActiveCard] = useState(0);
   const [cardsHovered, setCardsHovered] = useState(false);
-  const [isWhiteBg, setIsWhiteBg] = useState(true);
+  const [isWhiteBg, setIsWhiteBg] = useState(false);
   const [logoInFlight, setLogoInFlight] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
 
@@ -375,7 +330,7 @@ export default function Home() {
   useEffect(() => {
     let rafId = 0;
     let lastTime = 0;
-    let lastWhite = true;
+    let lastWhite = false;
     let lastFlight = false;
     let lastMobile = window.innerWidth < 1024;
     const targets = { hero: 0, about: 0 };
@@ -438,8 +393,8 @@ export default function Home() {
         const card = HERO_PINWHEEL_CARDS[idx];
         const spokeDeg = idx * 45;
         const spokeRad = ((spokeDeg - 90) * Math.PI) / 180;
-        const pinwheelRadius = mobile ? 112 : 168;
-        const pinwheelCenterY = mobile ? 28 : 42;
+        const pinwheelRadius = mobile ? 104 : 150;
+        const pinwheelCenterY = mobile ? 46 : 74;
 
         const startX = mobile ? (idx - 1.5) * -14 : card.fanX * m.vw;
         const startY = mobile
@@ -451,7 +406,7 @@ export default function Home() {
         const tx = startX + (endX - startX) * morphT;
         const ty = startY + (endY - startY) * morphT;
         const rot = card.fanRotate + (spokeDeg - card.fanRotate) * morphT;
-        const endScale = mobile ? 0.52 : 0.5;
+        const endScale = mobile ? 0.46 : 0.43;
         const sc = card.fanScale + (endScale - card.fanScale) * morphT;
         const opacity = card.inInitialFan
           ? 1
@@ -480,7 +435,7 @@ export default function Home() {
       const bentoCtaOpacity = smootherstep(clamp((ap - 0.86) / 0.09, 0, 1));
 
       const nextFlight = ap > 0.005 && ap < 0.45;
-      const nextWhite = ap < 0.41 || ap >= 0.63;
+      const nextWhite = sp >= 0.42 && (ap < 0.41 || ap >= 0.63);
       if (nextFlight !== lastFlight) {
         lastFlight = nextFlight;
         setLogoInFlight(nextFlight);
@@ -684,7 +639,7 @@ export default function Home() {
       {/* Scroll Stage: Deep Green Hero with Dripping Liquid Bottom -> Warm Cream 8-Card Pinwheel */}
       <section
         ref={stageRef}
-        className="relative h-[225vh] w-full overflow-x-clip bg-[#FFFFFF] text-slate-950"
+        className="relative mb-[15px] h-[225vh] w-full overflow-x-clip bg-[#FFFFFF] text-slate-950"
       >
         <div
           id="work"
@@ -697,21 +652,12 @@ export default function Home() {
           <div
             ref={pinwheelUiRef}
             style={{ opacity: 0 }}
-            className="absolute inset-0 z-10 flex flex-col items-center justify-between px-4 pt-20 pb-8 will-change-opacity sm:px-8 sm:pt-24 lg:px-14"
+            className="pointer-events-none absolute inset-0 z-30 flex flex-col items-center justify-between px-4 pt-14 pb-8 will-change-opacity sm:px-8 sm:pt-16 lg:px-14"
           >
-            {/* Corner Micro Labels + Top Heading */}
-            <div className="relative flex w-full max-w-[1360px] items-start justify-between">
-              <div className="hidden text-left sm:block">
-                <p className="text-[10px] font-medium tracking-[0.12em] text-[#163828]/50 uppercase">
-                  DesignnCode
-                </p>
-                <p className="text-xs font-semibold text-[#163828]">
-                  Digital Craft
-                </p>
-              </div>
-
+            {/* Top Heading */}
+            <div className="relative flex w-full max-w-[1360px] items-start justify-center">
               <div className="mx-auto text-center">
-                <h2 className="text-[clamp(2rem,5vw,3.9rem)] leading-[0.95] font-semibold tracking-[-0.04em] text-[#163828] uppercase">
+                <h2 className="text-[clamp(1.75rem,3.6vw,2.85rem)] leading-[0.95] font-semibold tracking-[-0.04em] text-[#163828] uppercase">
                   <BlurText
                     as="span"
                     text="DESIGN THAT"
@@ -742,15 +688,6 @@ export default function Home() {
                   />
                 </h2>
               </div>
-
-              <div className="hidden text-right sm:block">
-                <p className="text-[10px] font-medium tracking-[0.12em] text-[#163828]/50 uppercase">
-                  Our Impact
-                </p>
-                <p className="text-xs font-semibold text-[#163828]">
-                  100+ Shipped
-                </p>
-              </div>
             </div>
 
             <div className="h-4" aria-hidden="true" />
@@ -764,7 +701,7 @@ export default function Home() {
           >
             <div
               style={{
-                transform: `translate3d(0, ${isMobile ? 28 : 42}px, 0)`,
+                transform: `translate3d(0, ${isMobile ? 38 : 62}px, 0)`,
               }}
               className="relative flex h-28 w-28 items-center justify-center sm:h-32 sm:w-32"
             >
@@ -785,47 +722,8 @@ export default function Home() {
             className="absolute inset-x-0 top-0 z-20 flex h-screen w-full flex-col justify-start bg-[#143728] px-5 pt-20 pb-8 text-white will-change-transform sm:px-8 lg:justify-center lg:px-14 lg:pt-20 lg:pb-10"
           >
             <div className="relative z-10 mx-auto grid w-full max-w-[1360px] grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-10">
-              {/* Left Column: Stat Badges (Card stack lives in the shared morphing layer above) */}
-              <div className="flex flex-col justify-between lg:col-span-6 lg:min-h-[420px]">
-                <div className="flex flex-wrap gap-6 sm:flex-col sm:gap-4">
-                  <div className="flex items-center gap-3">
-                    <span className="flex h-9 w-9 items-center justify-center rounded-lg border border-white/15 bg-white/10 text-white">
-                      <HugeiconsIcon
-                        icon={PlayCircle02Icon}
-                        size={18}
-                        strokeWidth={1.8}
-                      />
-                    </span>
-                    <div>
-                      <p className="text-[11px] text-white/65">
-                        Shipped over
-                      </p>
-                      <p className="text-sm font-semibold text-white">
-                        100+ websites
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="flex items-center gap-3">
-                    <span className="flex h-9 w-9 items-center justify-center rounded-lg border border-white/15 bg-white/10 text-white">
-                      <HugeiconsIcon
-                        icon={UserGroupIcon}
-                        size={18}
-                        strokeWidth={1.8}
-                      />
-                    </span>
-                    <div>
-                      <p className="text-[11px] text-white/65">
-                        Trusted by
-                      </p>
-                      <p className="text-sm font-semibold text-white">
-                        50+ global teams
-                      </p>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Spacer for the fanned card stack on mobile & desktop */}
+              {/* Left Column: Spacer for the fanned card stack on mobile & desktop */}
+              <div className="flex flex-col justify-center lg:col-span-6 lg:min-h-[420px]">
                 <div
                   className="h-[245px] sm:h-[280px] lg:h-[310px]"
                   aria-hidden="true"
@@ -1208,7 +1106,7 @@ export default function Home() {
       <section
         ref={aboutRef}
         id="about"
-        className="relative h-[760vh] w-full overflow-x-clip bg-white text-slate-950"
+        className="relative mt-[15px] mb-[15px] h-[760vh] w-full overflow-x-clip bg-white text-slate-950"
       >
         <div className="sticky top-0 h-screen w-full overflow-hidden">
           {/* Layer 1: White About Section (Shakes slightly & cracks from center on logo punch) */}
@@ -1732,71 +1630,40 @@ export default function Home() {
               </h2>
             </div>
 
-            {/* Assembling Bento Grid (25% smaller, exact uniform gaps, revolving spiral entry) */}
-            <div className="relative z-10 mx-auto flex w-full max-w-[360px] flex-col gap-3 sm:max-w-[540px] md:max-w-[1020px]">
-              <div className="grid auto-rows-[100px] grid-cols-2 gap-2.5 sm:auto-rows-[140px] sm:gap-3 md:auto-rows-[185px] md:grid-cols-12 md:gap-3">
+            {/* Assembling 4-Card Trust Bento Grid (revolving spiral entry, distinct color per card) */}
+            <div className="relative z-10 mx-auto flex w-full max-w-[360px] flex-col gap-3 sm:max-w-[600px] md:max-w-[880px]">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4">
                 {BENTO_CARDS.map((card, idx) => (
-                    <div
-                      key={card.id}
-                      ref={(el) => {
-                        bentoCardRefs.current[idx] = el;
-                      }}
-                      style={{ opacity: 0 }}
-                      className={`group relative h-full w-full overflow-hidden rounded-xl bg-slate-100 shadow-[0_12px_30px_rgba(15,23,42,0.1)] ring-1 ring-slate-950/8 will-change-[transform,opacity] sm:rounded-2xl ${card.spanClass}`}
+                  <div
+                    key={card.id}
+                    ref={(el) => {
+                      bentoCardRefs.current[idx] = el;
+                    }}
+                    style={{ opacity: 0 }}
+                    className={`group relative flex min-h-[155px] flex-col justify-between overflow-hidden rounded-2xl p-6 shadow-[0_14px_34px_rgba(15,23,42,0.1)] will-change-[transform,opacity] sm:min-h-[210px] sm:rounded-3xl sm:p-8 ${card.bgClass} ${card.textClass}`}
+                  >
+                    <span
+                      className={`text-[10px] font-semibold tracking-[0.12em] uppercase ${card.eyebrowClass}`}
                     >
-                      {card.mediaType === "video" ? (
-                        <video
-                          autoPlay
-                          muted
-                          loop
-                          playsInline
-                          preload="auto"
-                          poster="/hero.jpg"
-                          aria-label={card.title}
-                          className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-                        >
-                          <source src={card.src} type="video/mp4" />
-                        </video>
-                      ) : (
-                        <Image
-                          src={card.src}
-                          alt={card.title}
-                          fill
-                          sizes="(max-width: 768px) 45vw, 28vw"
-                          className={`object-cover transition-transform duration-500 group-hover:scale-105 ${card.imagePosition ?? "object-center"}`}
-                        />
-                      )}
+                      {card.eyebrow}
+                    </span>
 
-                      {card.darkOverlay && (
-                        <div
-                          aria-hidden="true"
-                          className="absolute inset-0 bg-gradient-to-t from-slate-950/75 via-slate-950/25 to-slate-950/15"
-                        />
-                      )}
-
-                      <div className="relative z-10 flex h-full flex-col justify-between p-2.5 sm:p-3">
-                        {card.subtitle ? (
-                          <span
-                            className={`text-[8px] font-semibold tracking-[0.12em] uppercase ${
-                              card.darkOverlay
-                                ? "text-white/75"
-                                : "text-slate-950/70"
-                            }`}
-                          >
-                            {card.subtitle}
-                          </span>
-                        ) : (
-                          <span />
-                        )}
-                        <p
-                          className={`text-[10px] leading-tight font-extrabold tracking-tight uppercase sm:text-xs ${
-                            card.darkOverlay ? "text-white" : "text-slate-950"
-                          }`}
-                        >
-                          {card.title}
-                        </p>
-                      </div>
+                    <div className="mt-6">
+                      <p
+                        className={`text-[clamp(2.25rem,4vw,3.5rem)] leading-none font-semibold tracking-[-0.04em] ${card.figureClass}`}
+                      >
+                        {card.figure}
+                      </p>
+                      <h3 className="mt-2 text-base font-semibold tracking-tight sm:text-lg">
+                        {card.label}
+                      </h3>
+                      <p
+                        className={`mt-1 max-w-xs text-xs leading-relaxed sm:text-[13px] ${card.descClass}`}
+                      >
+                        {card.description}
+                      </p>
                     </div>
+                  </div>
                 ))}
               </div>
 
@@ -1825,7 +1692,7 @@ export default function Home() {
 
       <BlogsSection />
 
-      <div className="relative z-20">
+      <div className="relative z-20 mt-[15px] mb-[15px]">
         <FaqSection />
       </div>
 

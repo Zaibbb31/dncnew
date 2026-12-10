@@ -33,7 +33,7 @@ export default function BlogsPage() {
       <Navbar isLightBg={isLightBg} />
 
       {/* Static Sticky Hero Banner using current Home Hero Background */}
-      <section className="sticky top-0 z-0 flex h-[52vh] min-h-[360px] w-full items-center justify-center overflow-hidden bg-slate-950 sm:h-[58vh] lg:h-[62vh]">
+      <section className="sticky top-0 z-0 mb-[15px] flex h-[52vh] min-h-[360px] w-full items-center justify-center overflow-hidden bg-slate-950 sm:h-[58vh] lg:h-[62vh]">
         <Image
           src="/Thoughtful%20Designer%E2%80%99s%20Blog%20Workspace.png"
           alt="DesignnCode Studio Blogs Hero"
@@ -82,7 +82,7 @@ export default function BlogsPage() {
       {/* Rounded White Sheet & Cards Sliding Up Over Static Hero */}
       <section
         ref={whiteSheetRef}
-        className="relative z-10 -mt-8 rounded-t-[28px] bg-white px-4 pt-12 pb-20 shadow-[0_-20px_50px_rgba(15,23,42,0.12)] sm:-mt-10 sm:rounded-t-[36px] sm:px-6 sm:pt-16 sm:pb-24 lg:px-10 lg:pb-28"
+        className="relative z-10 -mt-8 mb-[15px] rounded-t-[28px] bg-white px-4 pt-10 pb-12 shadow-[0_-20px_50px_rgba(15,23,42,0.12)] sm:-mt-10 sm:rounded-t-[36px] sm:px-6 sm:pt-12 sm:pb-14 lg:px-10"
       >
         <div className="mx-auto w-full max-w-[1280px]">
           <div className="grid grid-cols-1 gap-8 md:grid-cols-3 md:gap-7">

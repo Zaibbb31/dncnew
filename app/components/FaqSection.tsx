@@ -59,7 +59,7 @@ export default function FaqSection({
   };
 
   return (
-    <section className="w-full bg-white px-4 py-20 text-slate-950 sm:px-6 sm:py-24 lg:px-10 lg:py-28">
+    <section className="mt-[15px] mb-[15px] w-full bg-white px-4 py-10 text-slate-950 sm:px-6 sm:py-12 lg:px-10">
       <div className="mx-auto grid w-full max-w-[1320px] grid-cols-1 gap-10 lg:grid-cols-[1fr_1.25fr] lg:gap-16">
         {/* Left: FAQs Heading */}
         <div>

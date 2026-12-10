@@ -36,7 +36,7 @@ export default function PrivacyPolicyPage() {
     <main id="top" className="min-h-screen w-full bg-white text-slate-950">
       <Navbar isLightBg />
 
-      <section className="mx-auto w-full max-w-[1040px] px-4 pt-32 pb-20 sm:px-6 sm:pt-36 sm:pb-24 lg:px-10">
+      <section className="mx-auto mt-[15px] mb-[15px] w-full max-w-[1040px] px-4 pt-28 pb-10 sm:px-6 sm:pt-32 sm:pb-12 lg:px-10">
         <span className="inline-flex items-center rounded-md bg-[#F3F1EC] px-2.5 py-1 text-[11px] font-medium tracking-[0.08em] text-slate-700 uppercase">
           Last updated · December 2026
         </span>

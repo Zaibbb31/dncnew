@@ -349,7 +349,7 @@ export default function WorkPage() {
       <Navbar isLightBg />
 
       {/* 3D Revolving Projects Hero Section (spins & fans out into grid on scroll) */}
-      <section ref={heroWrapRef} className="relative h-[155vh] w-full bg-white">
+      <section ref={heroWrapRef} className="relative mb-[15px] h-[155vh] w-full bg-white">
         <div
           ref={ringsLayerRef}
           className="sticky top-0 flex h-screen w-full items-center justify-center overflow-hidden bg-white pt-20 will-change-opacity"
@@ -496,7 +496,7 @@ export default function WorkPage() {
       </section>
 
       {/* Revolving Spiral 2-Column Staggered Projects Grid */}
-      <section className="relative z-20 -mt-[36vh] overflow-x-clip bg-transparent px-4 pt-12 pb-24 sm:px-6 sm:pb-28 lg:px-10 lg:pb-32">
+      <section className="relative z-20 -mt-[36vh] mb-[15px] overflow-x-clip bg-transparent px-4 pt-10 pb-12 sm:px-6 sm:pb-14 lg:px-10">
         <div className="mx-auto w-full max-w-[1280px]">
           <div className="grid grid-cols-1 gap-x-10 gap-y-16 md:grid-cols-2 lg:gap-x-14 lg:gap-y-24">
             {WORK_GRID_PROJECTS.map((project, idx) => (

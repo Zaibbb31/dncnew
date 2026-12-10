@@ -28,7 +28,7 @@ export default async function BlogDetailPage({
     <main id="top" className="min-h-screen w-full bg-white text-slate-950">
       <Navbar isLightBg />
 
-      <article className="mx-auto w-full max-w-[1180px] px-4 pt-28 pb-20 sm:px-6 sm:pt-32 sm:pb-24 lg:px-10 lg:pb-28">
+      <article className="mx-auto w-full max-w-[1180px] px-4 pt-28 pb-10 sm:px-6 sm:pt-32 sm:pb-12 lg:px-10">
         {/* Wide Rounded Cover Image */}
         <div className="relative aspect-[16/8.5] w-full overflow-hidden rounded-2xl bg-slate-100 sm:aspect-[25/9]">
           <Image

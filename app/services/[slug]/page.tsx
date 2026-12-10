@@ -27,7 +27,7 @@ async function ServiceDetailContent({
   }
 
   return (
-    <article className="mx-auto w-full max-w-[1180px] px-4 pt-28 pb-16 sm:px-6 sm:pt-32 sm:pb-20 lg:px-10">
+    <article className="mx-auto w-full max-w-[1180px] px-4 pt-28 pb-10 sm:px-6 sm:pt-32 sm:pb-12 lg:px-10">
       {/* Wide Rounded Cover Image */}
       <div className="relative aspect-[16/8.5] w-full overflow-hidden rounded-2xl bg-slate-100 sm:aspect-[25/9]">
         <Image

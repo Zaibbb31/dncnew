@@ -137,7 +137,7 @@ export default function ServicesPage() {
       <Navbar isLightBg={isLightBg} />
 
       {/* Static Sticky Hero Banner */}
-      <section className="sticky top-0 z-0 flex h-[52vh] min-h-[360px] w-full items-center justify-center overflow-hidden bg-slate-950 sm:h-[58vh] lg:h-[62vh]">
+      <section className="sticky top-0 z-0 mb-[15px] flex h-[52vh] min-h-[360px] w-full items-center justify-center overflow-hidden bg-slate-950 sm:h-[58vh] lg:h-[62vh]">
         <Image
           src="/Creative%20Designer%E2%80%99s%20Digital%20Workspace.png"
           alt="DesignnCode Studio Services Hero"
@@ -186,7 +186,7 @@ export default function ServicesPage() {
       {/* Rounded White Sheet & 4-Card Service Highlights */}
       <section
         ref={whiteSheetRef}
-        className="relative z-10 -mt-8 rounded-t-[28px] bg-white px-4 pt-12 pb-20 shadow-[0_-20px_50px_rgba(15,23,42,0.12)] sm:-mt-10 sm:rounded-t-[36px] sm:px-6 sm:pt-16 sm:pb-24 lg:px-10 lg:pb-28"
+        className="relative z-10 -mt-8 mb-[15px] rounded-t-[28px] bg-white px-4 pt-10 pb-10 shadow-[0_-20px_50px_rgba(15,23,42,0.12)] sm:-mt-10 sm:rounded-t-[36px] sm:px-6 sm:pt-12 sm:pb-12 lg:px-10"
       >
         <div className="mx-auto w-full max-w-[1320px]">
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -237,7 +237,7 @@ export default function ServicesPage() {
           </div>
 
           {/* Left-Aligned Heading + Services Grid */}
-          <div className="mt-20 sm:mt-24 lg:mt-28">
+          <div className="mt-[15px] mb-[15px] pt-8 sm:pt-10">
             <div className="max-w-xl text-left">
               <h2 className="text-[clamp(2rem,4vw,3.15rem)] leading-[1.02] font-semibold tracking-[-0.035em] text-slate-950">
                 <BlurText
@@ -260,51 +260,63 @@ export default function ServicesPage() {
               </p>
             </div>
 
-            <div className="mt-12 grid grid-cols-1 gap-y-12 md:grid-cols-3 md:gap-x-8 md:gap-y-16">
+            <div className="mt-12 grid grid-cols-1 gap-y-12 md:grid-cols-3 md:gap-x-8 md:gap-y-14">
               {SERVICES_DATA.map((service, idx) => (
                 <motion.div
                   key={service.slug}
-                  initial={{ opacity: 0, y: 24 }}
+                  initial={{ opacity: 0, y: 28 }}
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true, amount: 0.2 }}
                   transition={{
-                    duration: 0.5,
-                    delay: idx * 0.07,
+                    duration: 0.6,
+                    delay: idx * 0.08,
                     ease: [0.22, 1, 0.36, 1],
                   }}
+                  whileHover={{ y: -4 }}
                 >
                   <Link
                     href={`/services/${service.slug}`}
-                    className="group relative flex min-h-[260px] flex-col justify-between border-l border-slate-200 pl-6 transition-colors duration-300 sm:min-h-[310px] sm:pl-8"
+                    className="group relative flex min-h-[260px] flex-col justify-between rounded-r-2xl py-5 pr-6 pl-6 transition-all duration-300 hover:bg-white hover:shadow-[0_18px_42px_rgba(15,23,42,0.09)] sm:min-h-[300px] sm:py-6 sm:pr-7 sm:pl-8"
                   >
-                    {/* Animated Terracotta Accent Line */}
+                    {/* Base Vertical Hairline */}
+                    <motion.span
+                      aria-hidden="true"
+                      initial={{ scaleY: 0 }}
+                      whileInView={{ scaleY: 1 }}
+                      viewport={{ once: true, amount: 0.2 }}
+                      transition={{
+                        duration: 0.65,
+                        delay: idx * 0.08,
+                        ease: [0.22, 1, 0.36, 1],
+                      }}
+                      className="absolute top-0 bottom-0 left-0 w-px origin-top bg-slate-200"
+                    />
+
+                    {/* Orange Line Drawing Down From Top on Hover */}
                     <span
                       aria-hidden="true"
-                      className="absolute top-0 bottom-0 -left-px w-[2px] origin-top scale-y-0 bg-[#DC4A20] transition-transform duration-300 ease-out group-hover:scale-y-100"
+                      className="absolute top-0 bottom-0 left-0 w-[2px] origin-top scale-y-0 bg-[#DC4A20] transition-transform duration-400 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-y-100"
                     />
 
                     <div>
                       <div className="flex items-center justify-between pr-2">
-                        <span className="block text-xs font-medium tracking-wider text-slate-900 transition-colors duration-200 group-hover:text-[#DC4A20]">
+                        <span className="text-xs font-medium tracking-wider text-slate-900">
                           {service.num}
                         </span>
-                        <span
-                          aria-hidden="true"
-                          className="inline-flex h-7 w-7 -translate-x-2 items-center justify-center rounded-full bg-[#DC4A20]/10 text-[#DC4A20] opacity-0 transition-all duration-300 group-hover:translate-x-0 group-hover:opacity-100"
-                        >
-                          <HugeiconsIcon
-                            icon={ArrowRight02Icon}
-                            size={14}
-                            strokeWidth={2}
-                          />
-                        </span>
+                        <HugeiconsIcon
+                          icon={ArrowRight02Icon}
+                          size={16}
+                          strokeWidth={1.75}
+                          className="-translate-x-2 text-slate-950 opacity-0 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-0 group-hover:opacity-100"
+                        />
                       </div>
-                      <h3 className="mt-10 text-[clamp(1.75rem,2.5vw,2.3rem)] leading-[1.08] font-medium tracking-[-0.03em] text-slate-950 transition-all duration-300 group-hover:translate-x-1.5 group-hover:text-[#DC4A20]">
+
+                      <h3 className="mt-10 text-[clamp(1.85rem,2.7vw,2.45rem)] leading-[1.06] font-medium tracking-[-0.03em] text-slate-950 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-1.5">
                         {service.title}
                       </h3>
                     </div>
 
-                    <p className="mt-12 text-[13px] leading-[1.6] text-slate-500 transition-transform duration-300 group-hover:translate-x-1 sm:text-sm">
+                    <p className="mt-12 text-[13px] leading-[1.65] text-slate-500 transition-colors duration-300 group-hover:text-slate-800 sm:text-sm">
                       {service.capabilities.map((line) => (
                         <span key={line} className="block">
                           {line}
@@ -318,7 +330,7 @@ export default function ServicesPage() {
           </div>
 
           {/* Centered Heading + 4:3 Projects Carousel */}
-          <div className="mt-24 sm:mt-28 lg:mt-32">
+          <div className="mt-[15px] mb-[15px] pt-8 sm:pt-10">
             <div className="mx-auto max-w-xl text-center">
               <h2 className="text-[clamp(2rem,4vw,3.15rem)] leading-[1.02] font-semibold tracking-[-0.035em] text-slate-950">
                 <BlurText
