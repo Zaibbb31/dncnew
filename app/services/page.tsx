@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { motion } from "motion/react";
+import { motion, useMotionValue, useSpring, useTransform } from "motion/react";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { ArrowLeft02Icon, ArrowRight02Icon } from "@hugeicons/core-free-icons";
 import Navbar from "../components/Navbar";
@@ -102,9 +102,41 @@ const CAROUSEL_PROJECTS: CarouselProject[] = [
 ];
 
 export default function ServicesPage() {
+  const heroRef = useRef<HTMLElement>(null);
   const whiteSheetRef = useRef<HTMLElement>(null);
   const carouselRef = useRef<HTMLDivElement>(null);
   const [isLightBg, setIsLightBg] = useState(false);
+  const [cogSpin, setCogSpin] = useState(0);
+  const [codeFlip, setCodeFlip] = useState(false);
+
+  const rawMouseX = useMotionValue(0);
+  const rawMouseY = useMotionValue(0);
+  const smoothX = useSpring(rawMouseX, { stiffness: 110, damping: 20 });
+  const smoothY = useSpring(rawMouseY, { stiffness: 110, damping: 20 });
+
+  const cogX = useTransform(smoothX, [-1, 1], [-24, 24]);
+  const cogY = useTransform(smoothY, [-1, 1], [-18, 18]);
+  const codeX = useTransform(smoothX, [-1, 1], [24, -24]);
+  const codeY = useTransform(smoothY, [-1, 1], [18, -18]);
+  const copyX = useTransform(smoothX, [-1, 1], [-7, 7]);
+  const copyY = useTransform(smoothY, [-1, 1], [-5, 5]);
+  const pillLeftX = useTransform(smoothX, [-1, 1], [16, -16]);
+  const pillLeftY = useTransform(smoothY, [-1, 1], [-12, 12]);
+  const pillRightX = useTransform(smoothX, [-1, 1], [-16, 16]);
+  const pillRightY = useTransform(smoothY, [-1, 1], [12, -12]);
+
+  const handleHeroPointerMove = (e: ReactPointerEvent<HTMLElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const nx = ((e.clientX - rect.left) / Math.max(1, rect.width)) * 2 - 1;
+    const ny = ((e.clientY - rect.top) / Math.max(1, rect.height)) * 2 - 1;
+    rawMouseX.set(nx);
+    rawMouseY.set(ny);
+  };
+
+  const handleHeroPointerLeave = () => {
+    rawMouseX.set(0);
+    rawMouseY.set(0);
+  };
 
   const scrollCarousel = (direction: "prev" | "next") => {
     const el = carouselRef.current;
@@ -118,9 +150,9 @@ export default function ServicesPage() {
 
   useEffect(() => {
     const onScroll = () => {
-      if (!whiteSheetRef.current) return;
-      const rect = whiteSheetRef.current.getBoundingClientRect();
-      setIsLightBg(rect.top <= 88);
+      if (!heroRef.current) return;
+      const rect = heroRef.current.getBoundingClientRect();
+      setIsLightBg(rect.bottom <= 88);
     };
 
     onScroll();
@@ -136,57 +168,284 @@ export default function ServicesPage() {
     <main id="top" className="min-h-screen w-full bg-white text-slate-950">
       <Navbar isLightBg={isLightBg} />
 
-      {/* Static Sticky Hero Banner */}
-      <section className="sticky top-0 z-0 mb-[15px] flex h-[52vh] min-h-[360px] w-full items-center justify-center overflow-hidden bg-slate-950 sm:h-[58vh] lg:h-[62vh]">
-        <Image
-          src="/Creative%20Designer%E2%80%99s%20Digital%20Workspace.png"
-          alt="DesignnCode Studio Services Hero"
-          fill
-          preload
-          sizes="100vw"
-          className="z-0 object-cover object-center select-none md:hidden"
-        />
-        <Image
-          src="/Creative%20Studio%20Services%20Banner.png"
-          alt="DesignnCode Studio Services Hero"
-          fill
-          preload
-          sizes="100vw"
-          className="z-0 hidden object-cover object-center select-none md:block"
-        />
-        <div className="hero-noise pointer-events-none absolute inset-0 z-[1]" />
+      {/* Interactive Creative Services Hero Section */}
+      <section
+        ref={heroRef}
+        onPointerMove={handleHeroPointerMove}
+        onPointerLeave={handleHeroPointerLeave}
+        className="relative z-20 mb-[15px] flex min-h-[88vh] w-full flex-col items-center justify-center overflow-x-clip bg-[#171C33] px-5 pt-28 pb-20 text-white sm:min-h-[92vh] sm:px-8 lg:px-14"
+      >
+        {/* Subtle Animated Concentric Rings & Architectural Crosshair */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 z-[2] bg-slate-950/20"
-        />
+          className="pointer-events-none absolute inset-0 flex items-center justify-center overflow-hidden"
+        >
+          <motion.div
+            animate={{ rotate: 360, scale: [0.97, 1.03, 0.97] }}
+            transition={{
+              rotate: { duration: 46, repeat: Infinity, ease: "linear" },
+              scale: { duration: 9, repeat: Infinity, ease: "easeInOut" },
+            }}
+            className="h-[460px] w-[460px] rounded-full border border-dashed border-white/[0.07] sm:h-[680px] sm:w-[680px]"
+          />
+          <motion.div
+            animate={{ rotate: -360, scale: [1.02, 0.96, 1.02] }}
+            transition={{
+              rotate: { duration: 64, repeat: Infinity, ease: "linear" },
+              scale: { duration: 11, repeat: Infinity, ease: "easeInOut" },
+            }}
+            className="absolute h-[640px] w-[640px] rounded-full border border-white/[0.045] sm:h-[960px] sm:w-[960px]"
+          />
+          <div className="absolute h-px w-[78%] max-w-4xl bg-gradient-to-r from-transparent via-white/[0.06] to-transparent" />
+          <div className="absolute h-[70%] w-px bg-gradient-to-b from-transparent via-white/[0.06] to-transparent" />
+        </div>
 
-        <div className="relative z-10 flex flex-col items-center px-4 text-center">
-          <p className="font-caveat mb-1 text-2xl font-medium tracking-tight text-white/95 sm:text-3xl">
-            Our
-          </p>
-          <h1 className="text-[clamp(3.25rem,8.5vw,5.75rem)] leading-[0.9] font-semibold tracking-[-0.045em] text-[#D8E66B] uppercase select-none">
+        {/* Top-Left Floating Discipline Pill */}
+        <motion.div
+          initial={{ opacity: 0, x: -24 }}
+          animate={{ opacity: 1, x: 0 }}
+          transition={{ duration: 0.7, delay: 0.35, ease: [0.22, 1, 0.36, 1] }}
+          style={{ x: pillLeftX, y: pillLeftY }}
+          className="pointer-events-none absolute top-[19%] left-[6%] z-10 hidden md:block"
+        >
+          <motion.div
+            animate={{ y: [0, -7, 0], rotate: [-2.5, 0.5, -2.5] }}
+            transition={{ duration: 5.2, repeat: Infinity, ease: "easeInOut" }}
+            className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.06] px-3.5 py-1.5 text-[11px] font-medium tracking-[0.08em] text-white/85 uppercase backdrop-blur-sm"
+          >
+            <span className="h-1.5 w-1.5 rounded-full bg-[#F59E0B]" />
+            <span>Shopify · Custom · UI/UX</span>
+          </motion.div>
+        </motion.div>
+
+        {/* Bottom-Right Floating Sprint Pill */}
+        <motion.div
+          initial={{ opacity: 0, x: 24 }}
+          animate={{ opacity: 1, x: 0 }}
+          transition={{ duration: 0.7, delay: 0.45, ease: [0.22, 1, 0.36, 1] }}
+          style={{ x: pillRightX, y: pillRightY }}
+          className="pointer-events-none absolute right-[7%] bottom-[16%] z-10 hidden md:block"
+        >
+          <motion.div
+            animate={{ y: [0, 7, 0], rotate: [2, -1, 2] }}
+            transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
+            className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.06] px-3.5 py-1.5 text-[11px] font-medium tracking-[0.08em] text-white/85 uppercase backdrop-blur-sm"
+          >
+            <motion.span
+              animate={{ scale: [1, 1.4, 1], opacity: [1, 0.5, 1] }}
+              transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
+              className="h-1.5 w-1.5 rounded-full bg-[#6EE7B7]"
+            />
+            <span>2-Week Sprints · 100% Custom</span>
+          </motion.div>
+        </motion.div>
+
+        {/* Top-Right Interactive Orange Gear/Cog Badge */}
+        <motion.button
+          type="button"
+          aria-label="Spin studio gear"
+          onClick={() => setCogSpin((s) => s + 1)}
+          style={{ x: cogX, y: cogY }}
+          whileHover={{ scale: 1.18 }}
+          whileTap={{ scale: 0.9 }}
+          className="absolute top-[19%] right-[6%] z-10 cursor-pointer text-[#F59E0B] sm:top-[21%] sm:right-[8%]"
+        >
+          <motion.svg
+            aria-hidden="true"
+            viewBox="0 0 120 120"
+            animate={{ rotate: 360 + cogSpin * 240 }}
+            transition={{
+              rotate: {
+                duration: cogSpin > 0 ? 1.1 : 26,
+                repeat: cogSpin > 0 ? 0 : Infinity,
+                ease: cogSpin > 0 ? [0.22, 1, 0.36, 1] : "linear",
+              },
+            }}
+            className="h-18 w-18 sm:h-28 sm:w-28"
+          >
+            {[0, 30, 60, 90, 120, 150].map((angle) => (
+              <rect
+                key={angle}
+                x="53"
+                y="8"
+                width="14"
+                height="104"
+                rx="7"
+                fill="currentColor"
+                transform={`rotate(${angle} 60 60)`}
+              />
+            ))}
+            <circle cx="60" cy="60" r="24" fill="#171C33" />
+            <circle cx="60" cy="60" r="10" fill="#6EE7B7" />
+          </motion.svg>
+        </motion.button>
+
+        {/* Bottom-Left Interactive Code & Craft Window Badge */}
+        <motion.button
+          type="button"
+          aria-label="Toggle studio code badge"
+          onClick={() => setCodeFlip((f) => !f)}
+          style={{ x: codeX, y: codeY }}
+          whileHover={{ scale: 1.15, rotate: 5 }}
+          whileTap={{ scale: 0.9 }}
+          className="absolute bottom-[13%] left-[5%] z-10 cursor-pointer sm:bottom-[14%] sm:left-[7%]"
+        >
+          <motion.div
+            animate={{
+              y: [0, -10, 0],
+              rotate: codeFlip ? [6, -12, -8] : [-8, -3, -8],
+            }}
+            transition={{
+              y: { duration: 4.2, repeat: Infinity, ease: "easeInOut" },
+              rotate: { duration: 4.2, repeat: Infinity, ease: "easeInOut" },
+            }}
+            className="flex h-20 w-24 flex-col justify-between rounded-2xl bg-[#C4B5FD] p-3 text-[#141619] shadow-lg sm:h-24 sm:w-28"
+          >
+            <div className="flex items-center gap-1.5">
+              <span className="h-2 w-2 rounded-full bg-[#141619]" />
+              <span className="h-2 w-2 rounded-full bg-[#141619]/40" />
+              <span className="h-2 w-2 rounded-full bg-[#141619]/40" />
+            </div>
+            <span className="font-mono text-base font-bold tracking-tight sm:text-lg">
+              {codeFlip ? "{ ship }" : "<craft/>"}
+            </span>
+          </motion.div>
+        </motion.button>
+
+        {/* Centered Editorial Copy with Subtle Depth Parallax */}
+        <motion.div
+          style={{ x: copyX, y: copyY }}
+          className="relative z-10 mx-auto flex max-w-[1120px] flex-col items-center text-center"
+        >
+          <div className="mb-5 inline-flex items-center gap-2 text-[11px] font-semibold tracking-[0.14em] text-white uppercase sm:text-xs">
+            <motion.svg
+              aria-hidden="true"
+              viewBox="0 0 24 24"
+              animate={{ rotate: [0, 180, 360], scale: [1, 1.18, 1] }}
+              transition={{ duration: 7, repeat: Infinity, ease: "easeInOut" }}
+              className="h-3.5 w-3.5 text-[#6EE7B7]"
+              fill="currentColor"
+            >
+              <path d="M12 0 L14.8 9.2 L24 12 L14.8 14.8 L12 24 L9.2 14.8 L0 12 L9.2 9.2 Z" />
+            </motion.svg>
+            <span>SERVICES</span>
+          </div>
+
+          <h1 className="text-[clamp(2.8rem,7.4vw,6rem)] leading-[0.93] font-semibold tracking-[-0.045em] text-white uppercase select-none">
             <BlurText
               as="span"
-              text="SERVICES"
+              text="WE CRAFT DIGITAL"
               effect="blur"
-              animateBy="letters"
+              animateBy="words"
               direction="top"
               staggerFrom="start"
               trigger="load"
-              delay={60}
+              delay={55}
               stepDuration={0.35}
-              blur={10}
-              distance={40}
+              blur={8}
+              distance={30}
               className="justify-center"
             />
+            <BlurText
+              as="span"
+              text="SYSTEMS BUILT TO"
+              effect="blur"
+              animateBy="words"
+              direction="top"
+              staggerFrom="start"
+              trigger="load"
+              delay={75}
+              stepDuration={0.35}
+              blur={8}
+              distance={30}
+              className="justify-center"
+            />
+            <span className="flex flex-wrap items-center justify-center gap-x-[0.24em]">
+              <BlurText
+                as="span"
+                text="CONVERT &"
+                effect="blur"
+                animateBy="words"
+                direction="top"
+                staggerFrom="start"
+                trigger="load"
+                delay={95}
+                stepDuration={0.35}
+                blur={8}
+                distance={30}
+                className="justify-center"
+              />
+              <motion.span
+                whileHover={{ scale: 1.05, rotate: -1 }}
+                transition={{ type: "spring", stiffness: 300, damping: 16 }}
+                className="group relative inline-block cursor-pointer"
+              >
+                <BlurText
+                  as="span"
+                  text="SCALE."
+                  effect="blur"
+                  animateBy="letters"
+                  direction="top"
+                  staggerFrom="start"
+                  trigger="load"
+                  delay={110}
+                  stepDuration={0.35}
+                  blur={8}
+                  distance={30}
+                  className="justify-center text-[#6EE7B7] transition-colors duration-300 group-hover:text-[#F59E0B]"
+                />
+                <motion.span
+                  aria-hidden="true"
+                  initial={{ scaleX: 0 }}
+                  animate={{ scaleX: 1 }}
+                  transition={{
+                    duration: 0.75,
+                    delay: 0.75,
+                    ease: [0.22, 1, 0.36, 1],
+                  }}
+                  className="absolute right-0 -bottom-1.5 left-0 h-[3px] origin-left rounded-full bg-[#6EE7B7]/85 transition-colors duration-300 group-hover:bg-[#F59E0B]"
+                />
+              </motion.span>
+            </span>
           </h1>
-        </div>
+
+          <p className="mt-6 max-w-xl text-sm leading-relaxed text-white/85 sm:text-base">
+            From high-converting Shopify stores to custom-coded flagships, UI/UX
+            systems, and bold brand identities—built under one roof.
+          </p>
+
+          <motion.button
+            type="button"
+            onClick={() =>
+              whiteSheetRef.current?.scrollIntoView({ behavior: "smooth" })
+            }
+            animate={{ y: [0, 5, 0] }}
+            transition={{ duration: 2.2, repeat: Infinity, ease: "easeInOut" }}
+            className="mt-10 inline-flex cursor-pointer items-center gap-2 rounded-full border border-white/15 bg-white/5 px-4 py-1.5 text-xs font-medium text-white/80 backdrop-blur-sm transition-colors hover:border-white/30 hover:bg-white/10 hover:text-white"
+          >
+            <span>Explore what we build</span>
+            <span aria-hidden="true">↓</span>
+          </motion.button>
+        </motion.div>
+
+        {/* Organic Melted / Dripping Liquid Bottom Edge */}
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 1440 210"
+          preserveAspectRatio="none"
+          className="pointer-events-none absolute top-full right-0 left-0 -mt-px h-[120px] w-full text-[#171C33] sm:h-[165px] lg:h-[205px]"
+        >
+          <path
+            fill="currentColor"
+            d="M0,0 L1440,0 L1440,68 C1412,92 1368,88 1344,58 C1324,34 1296,42 1288,78 C1278,124 1228,128 1212,74 C1198,28 1152,32 1138,88 C1122,152 1068,154 1052,92 C1040,44 1004,36 986,78 C968,120 924,118 906,66 C890,22 850,24 836,72 C820,126 772,164 736,154 C700,144 686,84 662,60 C634,32 590,42 574,94 C556,152 508,158 492,98 C478,46 436,44 416,104 C394,170 338,202 302,188 C264,174 268,96 244,64 C216,28 168,38 148,88 C126,142 74,144 52,88 C36,48 16,42 0,58 Z"
+          />
+        </svg>
       </section>
 
-      {/* Rounded White Sheet & 4-Card Service Highlights */}
+      {/* 4-Card Service Highlights */}
       <section
         ref={whiteSheetRef}
-        className="relative z-10 -mt-8 mb-[15px] rounded-t-[28px] bg-white px-4 pt-10 pb-10 shadow-[0_-20px_50px_rgba(15,23,42,0.12)] sm:-mt-10 sm:rounded-t-[36px] sm:px-6 sm:pt-12 sm:pb-12 lg:px-10"
+        className="relative z-10 mb-[15px] bg-white px-4 pt-24 pb-10 sm:px-6 sm:pt-32 sm:pb-12 lg:px-10"
       >
         <div className="mx-auto w-full max-w-[1320px]">
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">

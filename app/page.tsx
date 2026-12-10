@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { HugeiconsIcon } from "@hugeicons/react";
@@ -323,9 +323,16 @@ export default function Home() {
   const aboutBottomTextRef = useRef<HTMLDivElement>(null);
   const orangeLayerRef = useRef<HTMLDivElement>(null);
   const bentoLayerRef = useRef<HTMLDivElement>(null);
+  const bentoStageRef = useRef<HTMLDivElement>(null);
   const bentoTitleRef = useRef<HTMLDivElement>(null);
   const bentoCardRefs = useRef<Array<HTMLDivElement | null>>([]);
   const bentoCtaRef = useRef<HTMLDivElement>(null);
+  const bentoPhysicsRef = useRef<{
+    triggerDrop: () => void;
+    reset: () => void;
+    onPointerDownCard: (idx: number, e: ReactPointerEvent<HTMLDivElement>) => void;
+  } | null>(null);
+  const bentoDroppedRef = useRef(false);
 
   useEffect(() => {
     let rafId = 0;
@@ -431,7 +438,7 @@ export default function Home() {
 
       const bentoTitleIn = smootherstep(clamp((ap - 0.64) / 0.09, 0, 1));
       const bentoCardsActive = smootherstep(clamp((ap - 0.72) / 0.14, 0, 1));
-      const bentoTitleOpacity = bentoTitleIn * (1 - bentoCardsActive * 0.91);
+      const bentoTitleOpacity = bentoTitleIn * (1 - bentoCardsActive * 0.72);
       const bentoCtaOpacity = smootherstep(clamp((ap - 0.86) / 0.09, 0, 1));
 
       const nextFlight = ap > 0.005 && ap < 0.45;
@@ -522,7 +529,7 @@ export default function Home() {
       if (bentoLayerRef.current) {
         bentoLayerRef.current.style.opacity = ap > 0.62 ? "1" : "0";
         bentoLayerRef.current.style.pointerEvents =
-          bentoCardsActive > 0.5 ? "auto" : "none";
+          ap >= 0.68 ? "auto" : "none";
       }
       if (bentoTitleRef.current) {
         bentoTitleRef.current.style.opacity = String(bentoTitleOpacity);
@@ -533,21 +540,12 @@ export default function Home() {
         bentoCtaRef.current.style.transform = `translate3d(0, ${(1 - bentoCtaOpacity) * 16}px, 0)`;
       }
 
-      for (let idx = 0; idx < BENTO_CARDS.length; idx++) {
-        const el = bentoCardRefs.current[idx];
-        if (!el) continue;
-        const card = BENTO_CARDS[idx];
-        const p = smootherstep(clamp((ap - card.startAt) / 0.19, 0, 1));
-        const orbitRad = ((card.orbitOffset + (1 - p) * 320) * Math.PI) / 180;
-        const orbitScale = card.orbitRadius / 280;
-        const rx = (1 - p) * m.vw * 0.48 * orbitScale;
-        const ry = (1 - p) * m.vh * 0.46 * orbitScale;
-        const tx = Math.cos(orbitRad) * rx;
-        const ty = Math.sin(orbitRad) * ry;
-        const sc = 1 + card.fromScale * (1 - p);
-        const rot = card.fromRotate * (1 - p);
-        el.style.transform = `translate3d(${tx}px, ${ty}px, 0) scale(${sc}) rotate(${rot}deg)`;
-        el.style.opacity = String(p);
+      if (ap >= 0.68 && !bentoDroppedRef.current) {
+        bentoDroppedRef.current = true;
+        bentoPhysicsRef.current?.triggerDrop();
+      } else if (ap < 0.56 && bentoDroppedRef.current) {
+        bentoDroppedRef.current = false;
+        bentoPhysicsRef.current?.reset();
       }
     };
 
@@ -621,6 +619,355 @@ export default function Home() {
       window.removeEventListener("scroll", kickLoop);
       window.removeEventListener("resize", updateMetrics);
       if (rafId) window.cancelAnimationFrame(rafId);
+    };
+  }, []);
+
+  // 2D Gravity + Pointer Drag/Push Physics for the 4 Trust Bento Cards
+  useEffect(() => {
+    interface CardBody {
+      x: number;
+      y: number;
+      vx: number;
+      vy: number;
+      rot: number;
+      vRot: number;
+      w: number;
+      h: number;
+      z: number;
+    }
+
+    const bodies: CardBody[] = BENTO_CARDS.map(() => ({
+      x: 0,
+      y: -500,
+      vx: 0,
+      vy: 0,
+      rot: 0,
+      vRot: 0,
+      w: 240,
+      h: 170,
+      z: 10,
+    }));
+
+    let stageW = 1200;
+    let stageH = 720;
+    let active = false;
+    let physicsRaf = 0;
+    let lastTime = 0;
+    let topZ = 20;
+
+    const drag = {
+      idx: -1,
+      pointerId: -1,
+      offsetX: 0,
+      offsetY: 0,
+      targetX: 0,
+      targetY: 0,
+      lastX: 0,
+      lastY: 0,
+      lastMoveTime: 0,
+      vx: 0,
+      vy: 0,
+    };
+
+    const measureStage = () => {
+      const stage = bentoStageRef.current;
+      if (stage) {
+        stageW = stage.clientWidth || window.innerWidth || 1200;
+        stageH = stage.clientHeight || window.innerHeight || 720;
+      }
+      for (let i = 0; i < BENTO_CARDS.length; i++) {
+        const el = bentoCardRefs.current[i];
+        if (!el) continue;
+        bodies[i].w = el.offsetWidth || 240;
+        bodies[i].h = el.offsetHeight || 170;
+      }
+    };
+
+    const applyCardDOM = (i: number, visible: boolean) => {
+      const el = bentoCardRefs.current[i];
+      if (!el) return;
+      const b = bodies[i];
+      el.style.transform = `translate3d(${b.x}px, ${b.y}px, 0) rotate(${b.rot}deg)`;
+      el.style.opacity = visible ? "1" : "0";
+      el.style.zIndex = String(b.z);
+    };
+
+    const startLoop = () => {
+      if (physicsRaf || !active) return;
+      lastTime = 0;
+      physicsRaf = window.requestAnimationFrame(step);
+    };
+
+    const step = (now: number) => {
+      if (!active) {
+        physicsRaf = 0;
+        return;
+      }
+      const dt = lastTime ? Math.min(0.032, (now - lastTime) / 1000) : 1 / 60;
+      lastTime = now;
+
+      const GRAVITY = 2150;
+      const RESTITUTION = 0.34;
+      const FLOOR_FRICTION = 0.86;
+      const AIR_DRAG = Math.pow(0.994, dt * 60);
+      const FLOOR_Y = stageH - 18;
+      const PAD_X = 12;
+
+      let moving = drag.idx !== -1;
+
+      for (let i = 0; i < bodies.length; i++) {
+        const b = bodies[i];
+        if (drag.idx === i) {
+          const prevX = b.x;
+          const prevY = b.y;
+          b.x = clamp(drag.targetX, PAD_X, Math.max(PAD_X, stageW - PAD_X - b.w));
+          b.y = clamp(drag.targetY, -b.h * 0.4, FLOOR_Y - b.h);
+          b.vx = (b.x - prevX) / Math.max(dt, 0.008);
+          b.vy = (b.y - prevY) / Math.max(dt, 0.008);
+          const targetTilt = clamp(b.vx * 0.012, -14, 14);
+          b.rot += (targetTilt - b.rot) * Math.min(1, dt * 16);
+          b.vRot = 0;
+          continue;
+        }
+
+        b.vy += GRAVITY * dt;
+        b.vx *= AIR_DRAG;
+        b.vy *= AIR_DRAG;
+        b.x += b.vx * dt;
+        b.y += b.vy * dt;
+        b.rot += b.vRot * dt;
+        b.vRot *= Math.pow(0.92, dt * 60);
+
+        if (b.x < PAD_X) {
+          b.x = PAD_X;
+          b.vx = Math.abs(b.vx) * 0.45;
+          b.vRot *= -0.5;
+        } else if (b.x + b.w > stageW - PAD_X) {
+          b.x = Math.max(PAD_X, stageW - PAD_X - b.w);
+          b.vx = -Math.abs(b.vx) * 0.45;
+          b.vRot *= -0.5;
+        }
+
+        if (b.y + b.h >= FLOOR_Y) {
+          b.y = FLOOR_Y - b.h;
+          if (Math.abs(b.vy) > 55) {
+            b.vy = -b.vy * RESTITUTION;
+            b.vRot += (b.vx * 0.035 - b.vRot) * 0.4;
+          } else {
+            b.vy = 0;
+          }
+          b.vx *= FLOOR_FRICTION;
+          if (Math.abs(b.vx) < 4) b.vx = 0;
+          const restRot = i % 2 === 0 ? -2.2 : 2.2;
+          b.rot += (restRot - b.rot) * Math.min(1, dt * 9);
+        }
+
+        if (
+          Math.abs(b.vx) > 2 ||
+          Math.abs(b.vy) > 2 ||
+          b.y + b.h < FLOOR_Y - 1 ||
+          Math.abs(b.vRot) > 0.5
+        ) {
+          moving = true;
+        }
+      }
+
+      // Card-to-card push & collision response
+      for (let i = 0; i < bodies.length; i++) {
+        for (let j = i + 1; j < bodies.length; j++) {
+          const a = bodies[i];
+          const b = bodies[j];
+          const overlapX = Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x) - 6;
+          const overlapY = Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y) - 6;
+          if (overlapX <= 0 || overlapY <= 0) continue;
+
+          moving = true;
+          const aDragged = drag.idx === i;
+          const bDragged = drag.idx === j;
+
+          if (overlapX < overlapY) {
+            const dir = a.x + a.w / 2 < b.x + b.w / 2 ? -1 : 1;
+            if (aDragged) {
+              b.x -= dir * overlapX;
+              b.vx = a.vx * 0.72 - dir * 60;
+              b.vy = Math.min(b.vy, a.vy * 0.4 - 40);
+            } else if (bDragged) {
+              a.x += dir * overlapX;
+              a.vx = b.vx * 0.72 + dir * 60;
+              a.vy = Math.min(a.vy, b.vy * 0.4 - 40);
+            } else {
+              a.x += dir * overlapX * 0.5;
+              b.x -= dir * overlapX * 0.5;
+              const relVx = a.vx - b.vx;
+              const impulse = relVx * 0.65;
+              a.vx -= impulse;
+              b.vx += impulse;
+            }
+          } else {
+            const dir = a.y + a.h / 2 < b.y + b.h / 2 ? -1 : 1;
+            if (aDragged) {
+              b.y -= dir * overlapY;
+              b.vy = a.vy * 0.72 - dir * 50;
+              b.vx += (a.vx - b.vx) * 0.45;
+            } else if (bDragged) {
+              a.y += dir * overlapY;
+              a.vy = b.vy * 0.72 + dir * 50;
+              a.vx += (b.vx - a.vx) * 0.45;
+            } else {
+              a.y += dir * overlapY * 0.5;
+              b.y -= dir * overlapY * 0.5;
+              const relVy = a.vy - b.vy;
+              const impulse = relVy * 0.55;
+              a.vy -= impulse;
+              b.vy += impulse;
+            }
+          }
+
+          a.x = clamp(a.x, PAD_X, Math.max(PAD_X, stageW - PAD_X - a.w));
+          b.x = clamp(b.x, PAD_X, Math.max(PAD_X, stageW - PAD_X - b.w));
+          a.y = Math.min(a.y, FLOOR_Y - a.h);
+          b.y = Math.min(b.y, FLOOR_Y - b.h);
+        }
+      }
+
+      for (let i = 0; i < bodies.length; i++) {
+        applyCardDOM(i, true);
+      }
+
+      if (moving) {
+        physicsRaf = window.requestAnimationFrame(step);
+      } else {
+        physicsRaf = 0;
+      }
+    };
+
+    const triggerDrop = () => {
+      measureStage();
+      active = true;
+      const isCompact = stageW < 768;
+
+      for (let i = 0; i < bodies.length; i++) {
+        const b = bodies[i];
+        let startX: number;
+        if (isCompact) {
+          const col = i % 2;
+          const colCenter = col === 0 ? stageW * 0.27 : stageW * 0.73;
+          startX = clamp(colCenter - b.w / 2, 12, Math.max(12, stageW - 12 - b.w));
+        } else {
+          const slotCenter = ((i + 0.5) / bodies.length) * stageW;
+          startX = clamp(slotCenter - b.w / 2, 16, Math.max(16, stageW - 16 - b.w));
+        }
+
+        b.x = startX;
+        b.y = -b.h - 40 - i * 115;
+        b.vx = (i % 2 === 0 ? 1 : -1) * (24 + i * 10);
+        b.vy = 140 + i * 35;
+        b.rot = (i % 2 === 0 ? -1 : 1) * (5 + i * 1.5);
+        b.vRot = (i % 2 === 0 ? 1 : -1) * 18;
+        b.z = 10 + i;
+        applyCardDOM(i, true);
+      }
+
+      if (physicsRaf) {
+        window.cancelAnimationFrame(physicsRaf);
+        physicsRaf = 0;
+      }
+      startLoop();
+    };
+
+    const reset = () => {
+      active = false;
+      drag.idx = -1;
+      drag.pointerId = -1;
+      if (physicsRaf) {
+        window.cancelAnimationFrame(physicsRaf);
+        physicsRaf = 0;
+      }
+      for (let i = 0; i < bodies.length; i++) {
+        bodies[i].y = -500;
+        applyCardDOM(i, false);
+      }
+    };
+
+    const onPointerDownCard = (idx: number, e: ReactPointerEvent<HTMLDivElement>) => {
+      if (!active) return;
+      const stage = bentoStageRef.current;
+      if (!stage) return;
+      e.preventDefault();
+      e.stopPropagation();
+
+      const rect = stage.getBoundingClientRect();
+      const px = e.clientX - rect.left;
+      const py = e.clientY - rect.top;
+      const b = bodies[idx];
+
+      drag.idx = idx;
+      drag.pointerId = e.pointerId;
+      drag.offsetX = px - b.x;
+      drag.offsetY = py - b.y;
+      drag.targetX = b.x;
+      drag.targetY = b.y;
+      drag.lastX = px;
+      drag.lastY = py;
+      drag.lastMoveTime = performance.now();
+      drag.vx = 0;
+      drag.vy = 0;
+      b.z = ++topZ;
+      applyCardDOM(idx, true);
+      startLoop();
+    };
+
+    const onPointerMove = (e: PointerEvent) => {
+      if (drag.idx === -1 || e.pointerId !== drag.pointerId) return;
+      const stage = bentoStageRef.current;
+      if (!stage) return;
+      const rect = stage.getBoundingClientRect();
+      const px = e.clientX - rect.left;
+      const py = e.clientY - rect.top;
+      const now = performance.now();
+      const dt = Math.max(0.008, (now - drag.lastMoveTime) / 1000);
+
+      drag.vx = clamp((px - drag.lastX) / dt, -1800, 1800);
+      drag.vy = clamp((py - drag.lastY) / dt, -1800, 1800);
+      drag.lastX = px;
+      drag.lastY = py;
+      drag.lastMoveTime = now;
+      drag.targetX = px - drag.offsetX;
+      drag.targetY = py - drag.offsetY;
+      startLoop();
+    };
+
+    const releaseCard = (e: PointerEvent) => {
+      if (drag.idx === -1 || e.pointerId !== drag.pointerId) return;
+      const b = bodies[drag.idx];
+      const stale = performance.now() - drag.lastMoveTime > 90;
+      b.vx = stale ? 0 : drag.vx * 0.85;
+      b.vy = stale ? 0 : drag.vy * 0.85;
+      b.vRot = clamp(b.vx * 0.04, -45, 45);
+      drag.idx = -1;
+      drag.pointerId = -1;
+      startLoop();
+    };
+
+    const onStageResize = () => {
+      if (!active) return;
+      measureStage();
+      startLoop();
+    };
+
+    bentoPhysicsRef.current = { triggerDrop, reset, onPointerDownCard };
+    window.addEventListener("pointermove", onPointerMove);
+    window.addEventListener("pointerup", releaseCard);
+    window.addEventListener("pointercancel", releaseCard);
+    window.addEventListener("resize", onStageResize, { passive: true });
+
+    return () => {
+      bentoPhysicsRef.current = null;
+      if (physicsRaf) window.cancelAnimationFrame(physicsRaf);
+      window.removeEventListener("pointermove", onPointerMove);
+      window.removeEventListener("pointerup", releaseCard);
+      window.removeEventListener("pointercancel", releaseCard);
+      window.removeEventListener("resize", onStageResize);
     };
   }, []);
 
@@ -1630,61 +1977,65 @@ export default function Home() {
               </h2>
             </div>
 
-            {/* Assembling 4-Card Trust Bento Grid (revolving spiral entry, distinct color per card) */}
-            <div className="relative z-10 mx-auto flex w-full max-w-[360px] flex-col gap-3 sm:max-w-[600px] md:max-w-[880px]">
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4">
-                {BENTO_CARDS.map((card, idx) => (
-                  <div
-                    key={card.id}
-                    ref={(el) => {
-                      bentoCardRefs.current[idx] = el;
-                    }}
-                    style={{ opacity: 0 }}
-                    className={`group relative flex min-h-[155px] flex-col justify-between overflow-hidden rounded-2xl p-6 shadow-[0_14px_34px_rgba(15,23,42,0.1)] will-change-[transform,opacity] sm:min-h-[210px] sm:rounded-3xl sm:p-8 ${card.bgClass} ${card.textClass}`}
-                  >
-                    <span
-                      className={`text-[10px] font-semibold tracking-[0.12em] uppercase ${card.eyebrowClass}`}
-                    >
-                      {card.eyebrow}
-                    </span>
-
-                    <div className="mt-6">
-                      <p
-                        className={`text-[clamp(2.25rem,4vw,3.5rem)] leading-none font-semibold tracking-[-0.04em] ${card.figureClass}`}
-                      >
-                        {card.figure}
-                      </p>
-                      <h3 className="mt-2 text-base font-semibold tracking-tight sm:text-lg">
-                        {card.label}
-                      </h3>
-                      <p
-                        className={`mt-1 max-w-xs text-xs leading-relaxed sm:text-[13px] ${card.descClass}`}
-                      >
-                        {card.description}
-                      </p>
-                    </div>
-                  </div>
-                ))}
-              </div>
-
-              {/* Bottom-Right CTA */}
-              <div
-                ref={bentoCtaRef}
-                style={{ opacity: 0 }}
-                className="flex justify-end pt-1 will-change-[transform,opacity]"
-              >
-                <a
-                  href="/work"
-                  className="inline-flex items-center gap-2.5 rounded-full bg-[#141619] px-5 py-2.5 text-xs font-semibold tracking-tight text-white shadow-md transition hover:bg-black"
+            {/* Gravity Physics Stage for 4 Draggable Trust Bento Cards */}
+            <div
+              ref={bentoStageRef}
+              className="absolute inset-0 z-10 overflow-hidden"
+            >
+              {BENTO_CARDS.map((card, idx) => (
+                <div
+                  key={card.id}
+                  ref={(el) => {
+                    bentoCardRefs.current[idx] = el;
+                  }}
+                  onPointerDown={(e) =>
+                    bentoPhysicsRef.current?.onPointerDownCard(idx, e)
+                  }
+                  style={{ opacity: 0, touchAction: "none" }}
+                  className={`group absolute top-0 left-0 flex min-h-[145px] w-[166px] cursor-grab flex-col justify-between overflow-hidden rounded-2xl p-4 select-none will-change-[transform,opacity] active:cursor-grabbing sm:min-h-[195px] sm:w-[250px] sm:rounded-3xl sm:p-6 lg:w-[285px] lg:p-7 ${card.bgClass} ${card.textClass}`}
                 >
-                  <span>Explore the archive</span>
-                  <HugeiconsIcon
-                    icon={ArrowRight02Icon}
-                    size={14}
-                    strokeWidth={2}
-                  />
-                </a>
-              </div>
+                  <span
+                    className={`text-[9px] font-semibold tracking-[0.12em] uppercase sm:text-[10px] ${card.eyebrowClass}`}
+                  >
+                    {card.eyebrow}
+                  </span>
+
+                  <div className="mt-4 sm:mt-6">
+                    <p
+                      className={`text-[clamp(1.85rem,3.6vw,3.15rem)] leading-none font-semibold tracking-[-0.04em] ${card.figureClass}`}
+                    >
+                      {card.figure}
+                    </p>
+                    <h3 className="mt-1.5 text-sm font-semibold tracking-tight sm:mt-2 sm:text-base lg:text-lg">
+                      {card.label}
+                    </h3>
+                    <p
+                      className={`mt-1 max-w-xs text-[11px] leading-relaxed sm:text-xs ${card.descClass}`}
+                    >
+                      {card.description}
+                    </p>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Top-Right CTA */}
+            <div
+              ref={bentoCtaRef}
+              style={{ opacity: 0 }}
+              className="absolute top-24 right-5 z-20 will-change-[transform,opacity] sm:right-8 lg:top-28 lg:right-12"
+            >
+              <Link
+                href="/work"
+                className="inline-flex items-center gap-2.5 rounded-full bg-[#141619] px-5 py-2.5 text-xs font-semibold tracking-tight text-white shadow-md transition hover:bg-black"
+              >
+                <span>Explore the archive</span>
+                <HugeiconsIcon
+                  icon={ArrowRight02Icon}
+                  size={14}
+                  strokeWidth={2}
+                />
+              </Link>
             </div>
           </div>
         </div>

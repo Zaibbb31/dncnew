@@ -466,7 +466,7 @@ export default function AboutPage() {
               <motion.span
                 whileHover={{ scale: 1.05, rotate: -1 }}
                 transition={{ type: "spring", stiffness: 300, damping: 16 }}
-                className="relative inline-block cursor-default"
+                className="group relative inline-block cursor-pointer"
               >
                 <BlurText
                   as="span"
@@ -480,7 +480,7 @@ export default function AboutPage() {
                   stepDuration={0.35}
                   blur={8}
                   distance={30}
-                  className="justify-center text-[#D8E66B]"
+                  className="justify-center text-[#D8E66B] transition-colors duration-300 group-hover:text-[#EE9EC3]"
                 />
                 <motion.span
                   aria-hidden="true"
@@ -491,7 +491,7 @@ export default function AboutPage() {
                     delay: 0.75,
                     ease: [0.22, 1, 0.36, 1],
                   }}
-                  className="absolute right-0 -bottom-1.5 left-0 h-[3px] origin-left rounded-full bg-[#D8E66B]/85"
+                  className="absolute right-0 -bottom-1.5 left-0 h-[3px] origin-left rounded-full bg-[#D8E66B]/85 transition-colors duration-300 group-hover:bg-[#EE9EC3]"
                 />
               </motion.span>
             </span>
