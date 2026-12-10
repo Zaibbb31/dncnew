@@ -2,215 +2,15 @@
 
 import { useEffect, useRef } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import Navbar from "../components/Navbar";
 import BlurText from "../components/BlurText";
 import Footer from "../components/Footer";
+import { PROJECTS_DATA } from "../lib/projects";
 
-interface OrbitProject {
-  id: string;
-  title: string;
-  tag: string;
-  image: string;
-  imageClassName?: string;
-}
-
-interface GridProject {
-  id: string;
-  title: string;
-  description: string;
-  tags: string[];
-  image: string;
-  imageClassName?: string;
-  orbitOffset: number;
-  orbitRadius: number;
-  fromScale: number;
-  fromRotate: number;
-}
-
-const UPPER_RING_PROJECTS: OrbitProject[] = [
-  {
-    id: "u1",
-    title: "PERITON FILM",
-    tag: "CINEMATIC WEB",
-    image: "/hero.jpg",
-    imageClassName: "object-center",
-  },
-  {
-    id: "u2",
-    title: "KOVE STUDIOS",
-    tag: "3D MOTION",
-    image: "/herobg.jpg",
-    imageClassName: "object-center",
-  },
-  {
-    id: "u3",
-    title: "ATELIER NORD",
-    tag: "DIGITAL FLAGSHIP",
-    image: "/pexels-marek-piwnicki-3907296-13327776.jpg",
-    imageClassName: "object-center",
-  },
-  {
-    id: "u4",
-    title: "VOLTA TECH",
-    tag: "DESIGN SYSTEM",
-    image: "/hero.jpg",
-    imageClassName: "object-top contrast-105",
-  },
-  {
-    id: "u5",
-    title: "KAUTETZKY",
-    tag: "B2B GROWTH",
-    image: "/herobg.jpg",
-    imageClassName: "object-bottom",
-  },
-  {
-    id: "u6",
-    title: "SOLARIS LAB",
-    tag: "INTERACTIVE",
-    image: "/pexels-marek-piwnicki-3907296-13327776.jpg",
-    imageClassName: "object-bottom",
-  },
-  {
-    id: "u7",
-    title: "MONO STUDIO",
-    tag: "BRANDING",
-    image: "/hero.jpg",
-    imageClassName: "object-bottom brightness-95",
-  },
-];
-
-const LOWER_RING_PROJECTS: OrbitProject[] = [
-  {
-    id: "l1",
-    title: "LUMEN AI",
-    tag: "PRODUCT LAUNCH",
-    image: "/herobg.jpg",
-    imageClassName: "object-center",
-  },
-  {
-    id: "l2",
-    title: "VELOCE",
-    tag: "MOTION SYSTEM",
-    image: "/pexels-marek-piwnicki-3907296-13327776.jpg",
-    imageClassName: "object-center",
-  },
-  {
-    id: "l3",
-    title: "AURA AUDIO",
-    tag: "WEBGL STAGE",
-    image: "/hero.jpg",
-    imageClassName: "object-center",
-  },
-  {
-    id: "l4",
-    title: "NORTHSTAR",
-    tag: "REBRAND",
-    image: "/herobg.jpg",
-    imageClassName: "object-top",
-  },
-  {
-    id: "l5",
-    title: "KINETIC",
-    tag: "EXPERIENCE",
-    image: "/pexels-marek-piwnicki-3907296-13327776.jpg",
-    imageClassName: "object-top",
-  },
-  {
-    id: "l6",
-    title: "VERVE",
-    tag: "COMMERCE",
-    image: "/hero.jpg",
-    imageClassName: "object-top",
-  },
-  {
-    id: "l7",
-    title: "OBSIDIAN",
-    tag: "EDITORIAL",
-    image: "/herobg.jpg",
-    imageClassName: "object-bottom",
-  },
-];
-
-const WORK_GRID_PROJECTS: GridProject[] = [
-  {
-    id: "periton-film",
-    title: "Periton Film",
-    description:
-      "A golden 3D peryton opens the page, and the strategy meeting can be booked with a click in the calendar.",
-    tags: ["WEB DESIGN", "DEVELOPMENT", "SEO & GEO"],
-    image: "/hero.jpg",
-    imageClassName: "object-center",
-    orbitOffset: 190,
-    orbitRadius: 270,
-    fromScale: 0.25,
-    fromRotate: -18,
-  },
-  {
-    id: "kove-studios",
-    title: "Kove Studios",
-    description:
-      "The team updates launch drops and motion reels themselves in seconds; interactive booking lives right on the first screen.",
-    tags: ["BRANDING", "MOTION", "NEXT.JS"],
-    image: "/herobg.jpg",
-    imageClassName: "object-center",
-    orbitOffset: 310,
-    orbitRadius: 290,
-    fromScale: 0.28,
-    fromRotate: 20,
-  },
-  {
-    id: "atelier-nord",
-    title: "Atelier Nord",
-    description:
-      "Tactile editorial storytelling paired with seamless product discovery that turned first-time visitors into loyal collectors.",
-    tags: ["WEB DESIGN", "DESIGN SYSTEM", "COMMERCE"],
-    image: "/pexels-marek-piwnicki-3907296-13327776.jpg",
-    imageClassName: "object-center",
-    orbitOffset: 145,
-    orbitRadius: 280,
-    fromScale: 0.26,
-    fromRotate: -16,
-  },
-  {
-    id: "volta-clean-tech",
-    title: "Volta Clean Tech",
-    description:
-      "Helped close their Series A with a crystal-clear digital flagship built to explain complex energy systems in human terms.",
-    tags: ["STRATEGY", "WEB DESIGN", "DEVELOPMENT"],
-    image: "/hero.jpg",
-    imageClassName: "object-top contrast-105",
-    orbitOffset: 45,
-    orbitRadius: 275,
-    fromScale: 0.24,
-    fromRotate: 18,
-  },
-  {
-    id: "kautetzky-forwarding",
-    title: "Kautetzky Forwarding",
-    description:
-      "Rebuilt their global freight presence from scratch—generating 3.4× qualified B2B inquiries inside 90 days.",
-    tags: ["WEB DESIGN", "SEO & GEO", "CONVERSION"],
-    image: "/herobg.jpg",
-    imageClassName: "object-bottom",
-    orbitOffset: 235,
-    orbitRadius: 285,
-    fromScale: 0.26,
-    fromRotate: -20,
-  },
-  {
-    id: "solaris-lab",
-    title: "Solaris Lab",
-    description:
-      "Real-time WebGL shaders and purposeful micro-interactions engineered to make deep-tech research feel effortless.",
-    tags: ["CREATIVE DEV", "WEBGL", "UI/UX"],
-    image: "/pexels-marek-piwnicki-3907296-13327776.jpg",
-    imageClassName: "object-bottom",
-    orbitOffset: 25,
-    orbitRadius: 295,
-    fromScale: 0.25,
-    fromRotate: 22,
-  },
-];
+const UPPER_RING_PROJECTS = PROJECTS_DATA.slice(0, 4);
+const LOWER_RING_PROJECTS = PROJECTS_DATA.slice(4, 8);
+const WORK_GRID_PROJECTS = PROJECTS_DATA;
 
 function clamp(value: number, min: number, max: number) {
   return Math.min(max, Math.max(min, value));
@@ -228,16 +28,13 @@ export default function WorkPage() {
   const titleLayerRef = useRef<HTMLDivElement>(null);
   const upperRingRef = useRef<HTMLDivElement>(null);
   const lowerRingRef = useRef<HTMLDivElement>(null);
-  const cardRefs = useRef<Array<HTMLElement | null>>([]);
-  const cardInnerRefs = useRef<Array<HTMLDivElement | null>>([]);
 
-  // Continuous 3D orbital rotation + direct DOM scroll-driven spiral burst (zero React re-renders)
+  // Continuous 3D orbital rotation for hero rings (zero React re-renders)
   useEffect(() => {
     let angle = 0;
     let last = performance.now();
     let spinRaf = 0;
     let scrollRaf = 0;
-    let vw = window.innerWidth || 1280;
     let vh = window.innerHeight || 800;
 
     const applyScrollTransforms = () => {
@@ -259,40 +56,6 @@ export default function WorkPage() {
           titleLayerRef.current.style.opacity = String(titleFade);
           titleLayerRef.current.style.transform = `scale(${1 - (1 - titleFade) * 0.08})`;
         }
-      }
-
-      const startY = vh * 1.32;
-      const endY = vh * 0.48;
-      const span = Math.max(1, startY - endY);
-
-      for (let idx = 0; idx < WORK_GRID_PROJECTS.length; idx++) {
-        const el = cardRefs.current[idx];
-        const inner = cardInnerRefs.current[idx];
-        if (!el || !inner) continue;
-
-        const rect = el.getBoundingClientRect();
-        const raw = clamp((startY - rect.top) / span, 0, 1);
-        const p = smootherstep(raw);
-
-        if (p >= 0.999) {
-          inner.style.transform = "translate3d(0px, 0px, 0) scale(1) rotate(0deg)";
-          inner.style.opacity = "1";
-          continue;
-        }
-
-        const project = WORK_GRID_PROJECTS[idx];
-        const orbitRad =
-          ((project.orbitOffset + (1 - p) * 320) * Math.PI) / 180;
-        const orbitScale = project.orbitRadius / 280;
-        const rx = (1 - p) * vw * 0.48 * orbitScale;
-        const ry = (1 - p) * vh * 0.46 * orbitScale;
-        const tx = Math.cos(orbitRad) * rx;
-        const ty = Math.sin(orbitRad) * ry;
-        const sc = 1 + project.fromScale * (1 - p);
-        const rot = project.fromRotate * (1 - p);
-
-        inner.style.transform = `translate3d(${tx}px, ${ty}px, 0) scale(${sc}) rotate(${rot}deg)`;
-        inner.style.opacity = String(p);
       }
     };
 
@@ -326,7 +89,6 @@ export default function WorkPage() {
     };
 
     const onResize = () => {
-      vw = window.innerWidth || 1280;
       vh = window.innerHeight || 800;
       applyScrollTransforms();
     };
@@ -379,7 +141,7 @@ export default function WorkPage() {
                   const deg = (idx * 360) / UPPER_RING_PROJECTS.length;
                   return (
                     <div
-                      key={item.id}
+                      key={item.slug}
                       className="absolute h-[96px] w-[150px] overflow-hidden rounded-xl border-[4px] border-[#141619] bg-[#141619] shadow-[0_20px_45px_rgba(15,23,42,0.14)] sm:h-[112px] sm:w-[176px] lg:h-[126px] lg:w-[200px]"
                       style={{
                         transform: `rotateY(${deg}deg) translateZ(clamp(250px, 34vw, 490px))`,
@@ -391,7 +153,7 @@ export default function WorkPage() {
                         alt={item.title}
                         fill
                         sizes="220px"
-                        className={`object-cover ${item.imageClassName ?? "object-center"}`}
+                        className="object-cover object-center"
                       />
                       <div
                         aria-hidden="true"
@@ -423,7 +185,7 @@ export default function WorkPage() {
                   const deg = (idx * 360) / LOWER_RING_PROJECTS.length;
                   return (
                     <div
-                      key={item.id}
+                      key={item.slug}
                       className="absolute h-[96px] w-[150px] overflow-hidden rounded-xl border-[4px] border-[#141619] bg-[#141619] shadow-[0_20px_45px_rgba(15,23,42,0.14)] sm:h-[112px] sm:w-[176px] lg:h-[126px] lg:w-[200px]"
                       style={{
                         transform: `rotateY(${deg}deg) translateZ(clamp(250px, 34vw, 490px))`,
@@ -435,7 +197,7 @@ export default function WorkPage() {
                         alt={item.title}
                         fill
                         sizes="220px"
-                        className={`object-cover ${item.imageClassName ?? "object-center"}`}
+                        className="object-cover object-center"
                       />
                       <div
                         aria-hidden="true"
@@ -495,36 +257,28 @@ export default function WorkPage() {
         </div>
       </section>
 
-      {/* Revolving Spiral 2-Column Staggered Projects Grid */}
-      <section className="relative z-20 -mt-[36vh] mb-[15px] overflow-x-clip bg-transparent px-4 pt-10 pb-12 sm:px-6 sm:pb-14 lg:px-10">
+      {/* Static 2-Column Staggered Projects Grid */}
+      <section className="relative z-20 -mt-[24vh] mb-[15px] bg-transparent px-4 pt-10 pb-12 sm:px-6 sm:pb-14 lg:px-10">
         <div className="mx-auto w-full max-w-[1280px]">
           <div className="grid grid-cols-1 gap-x-10 gap-y-16 md:grid-cols-2 lg:gap-x-14 lg:gap-y-24">
             {WORK_GRID_PROJECTS.map((project, idx) => (
               <article
-                key={project.id}
-                ref={(el) => {
-                  cardRefs.current[idx] = el;
-                }}
+                key={project.slug}
                 className={idx % 2 === 1 ? "md:mt-20 lg:mt-24" : ""}
               >
-                <div
-                  ref={(el) => {
-                    cardInnerRefs.current[idx] = el;
-                  }}
-                  style={{ opacity: 0 }}
-                  className="group will-change-[transform,opacity]"
-                >
+                <div className="group">
+                  <Link href={`/work/${project.slug}`} className="block">
                     <div className="relative aspect-[16/10] w-full overflow-hidden rounded-xl border-[6px] border-[#141619] bg-[#141619] shadow-[0_24px_60px_rgba(15,23,42,0.12)] sm:border-[8px]">
                       <Image
                         src={project.image}
                         alt={project.title}
                         fill
                         sizes="(max-width: 768px) 100vw, 48vw"
-                        className={`object-cover transition-transform duration-500 ease-out group-hover:scale-105 ${project.imageClassName ?? "object-center"}`}
+                        className="object-cover object-center transition-transform duration-500 ease-out group-hover:scale-105"
                       />
                     </div>
 
-                    <h2 className="mt-5 text-xl font-semibold tracking-tight text-slate-950 sm:text-2xl">
+                    <h2 className="mt-5 text-xl font-semibold tracking-tight text-slate-950 transition-colors group-hover:text-[#DC4A20] sm:text-2xl">
                       {project.title}
                     </h2>
 
@@ -542,9 +296,10 @@ export default function WorkPage() {
                         </span>
                       ))}
                     </div>
-                  </div>
-                </article>
-              ))}
+                  </Link>
+                </div>
+              </article>
+            ))}
           </div>
         </div>
       </section>
