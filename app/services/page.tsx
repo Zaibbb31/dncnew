@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { motion } from "motion/react";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { ArrowLeft02Icon, ArrowRight02Icon } from "@hugeicons/core-free-icons";
 import Navbar from "../components/Navbar";
@@ -138,12 +139,20 @@ export default function ServicesPage() {
       {/* Static Sticky Hero Banner */}
       <section className="sticky top-0 z-0 flex h-[52vh] min-h-[360px] w-full items-center justify-center overflow-hidden bg-slate-950 sm:h-[58vh] lg:h-[62vh]">
         <Image
-          src="/pexels-marek-piwnicki-3907296-13327776.jpg"
+          src="/Creative%20Designer%E2%80%99s%20Digital%20Workspace.png"
           alt="DesignnCode Studio Services Hero"
           fill
           preload
           sizes="100vw"
-          className="z-0 object-cover object-center select-none"
+          className="z-0 object-cover object-center select-none md:hidden"
+        />
+        <Image
+          src="/Creative%20Studio%20Services%20Banner.png"
+          alt="DesignnCode Studio Services Hero"
+          fill
+          preload
+          sizes="100vw"
+          className="z-0 hidden object-cover object-center select-none md:block"
         />
         <div className="hero-noise pointer-events-none absolute inset-0 z-[1]" />
         <div
@@ -181,32 +190,53 @@ export default function ServicesPage() {
       >
         <div className="mx-auto w-full max-w-[1320px]">
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {SERVICE_HIGHLIGHTS.map((item) => (
-              <Link
+            {SERVICE_HIGHLIGHTS.map((item, idx) => (
+              <motion.div
                 key={item.id}
-                href="/contact"
-                className="group flex min-h-[340px] flex-col justify-between rounded-[32px] bg-[#E5E9EE] p-7 transition-all duration-300 hover:-translate-y-1 hover:bg-[#DCE2E8] sm:min-h-[390px] sm:p-8"
+                initial={{ opacity: 0, y: 28, scale: 0.97 }}
+                whileInView={{ opacity: 1, y: 0, scale: 1 }}
+                viewport={{ once: true, amount: 0.25 }}
+                transition={{
+                  duration: 0.55,
+                  delay: idx * 0.08,
+                  ease: [0.22, 1, 0.36, 1],
+                }}
+                whileHover={{
+                  y: -6,
+                  transition: { type: "spring", stiffness: 320, damping: 22 },
+                }}
+                whileTap={{ scale: 0.985 }}
               >
-                <div className="flex items-center gap-2 text-xs font-medium tracking-[-0.01em] text-slate-900">
-                  <span aria-hidden="true">—</span>
-                  <span>{item.eyebrow}</span>
-                </div>
+                <Link
+                  href="/contact"
+                  className="group flex min-h-[340px] flex-col justify-between rounded-[32px] bg-[#E5E9EE] p-7 transition-colors duration-300 hover:bg-[#DCE2E8] sm:min-h-[390px] sm:p-8"
+                >
+                  <div className="flex items-center gap-2 text-xs font-medium tracking-[-0.01em] text-slate-900">
+                    <span
+                      aria-hidden="true"
+                      className="inline-block transition-transform duration-300 group-hover:scale-x-125"
+                    >
+                      —
+                    </span>
+                    <span>{item.eyebrow}</span>
+                  </div>
 
-                <div className="mt-16">
-                  <h2 className="text-[clamp(1.75rem,2.3vw,2.2rem)] leading-[1.08] font-medium tracking-[-0.03em] text-slate-950">
-                    <span className="block">{item.titleTop}</span>
-                    <span className="block">{item.titleBottom}</span>
-                  </h2>
+                  <div className="mt-16">
+                    <h2 className="text-[clamp(1.75rem,2.3vw,2.2rem)] leading-[1.08] font-medium tracking-[-0.03em] text-slate-950 transition-transform duration-300 group-hover:translate-x-1">
+                      <span className="block">{item.titleTop}</span>
+                      <span className="block">{item.titleBottom}</span>
+                    </h2>
 
-                  <p className="mt-3.5 text-[13px] leading-[1.5] text-slate-600 sm:text-sm">
-                    {item.description}
-                  </p>
-                </div>
-              </Link>
+                    <p className="mt-3.5 text-[13px] leading-[1.5] text-slate-600 sm:text-sm">
+                      {item.description}
+                    </p>
+                  </div>
+                </Link>
+              </motion.div>
             ))}
           </div>
 
-          {/* Left-Aligned Heading + 3x2 Services Grid */}
+          {/* Left-Aligned Heading + Services Grid */}
           <div className="mt-20 sm:mt-24 lg:mt-28">
             <div className="max-w-xl text-left">
               <h2 className="text-[clamp(2rem,4vw,3.15rem)] leading-[1.02] font-semibold tracking-[-0.035em] text-slate-950">
@@ -225,35 +255,64 @@ export default function ServicesPage() {
                 />
               </h2>
               <p className="mt-3.5 text-sm leading-relaxed text-slate-600 sm:text-base">
-                Six core disciplines engineered to take your brand from first
+                Five core disciplines engineered to take your brand from first
                 spark to unforgettable digital flagship.
               </p>
             </div>
 
             <div className="mt-12 grid grid-cols-1 gap-y-12 md:grid-cols-3 md:gap-x-8 md:gap-y-16">
-              {SERVICES_DATA.map((service) => (
-                <Link
+              {SERVICES_DATA.map((service, idx) => (
+                <motion.div
                   key={service.slug}
-                  href={`/services/${service.slug}`}
-                  className="group flex min-h-[260px] flex-col justify-between border-l border-slate-200 pl-6 transition-colors duration-300 hover:border-slate-950 sm:min-h-[310px] sm:pl-8"
+                  initial={{ opacity: 0, y: 24 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.2 }}
+                  transition={{
+                    duration: 0.5,
+                    delay: idx * 0.07,
+                    ease: [0.22, 1, 0.36, 1],
+                  }}
                 >
-                  <div>
-                    <span className="block text-xs font-medium tracking-wider text-slate-900">
-                      {service.num}
-                    </span>
-                    <h3 className="mt-10 text-[clamp(1.75rem,2.5vw,2.3rem)] leading-[1.08] font-medium tracking-[-0.03em] text-slate-950 transition-colors duration-200 group-hover:text-[#DC4A20]">
-                      {service.title}
-                    </h3>
-                  </div>
+                  <Link
+                    href={`/services/${service.slug}`}
+                    className="group relative flex min-h-[260px] flex-col justify-between border-l border-slate-200 pl-6 transition-colors duration-300 sm:min-h-[310px] sm:pl-8"
+                  >
+                    {/* Animated Terracotta Accent Line */}
+                    <span
+                      aria-hidden="true"
+                      className="absolute top-0 bottom-0 -left-px w-[2px] origin-top scale-y-0 bg-[#DC4A20] transition-transform duration-300 ease-out group-hover:scale-y-100"
+                    />
 
-                  <p className="mt-12 text-[13px] leading-[1.6] text-slate-500 sm:text-sm">
-                    {service.capabilities.map((line) => (
-                      <span key={line} className="block">
-                        {line}
-                      </span>
-                    ))}
-                  </p>
-                </Link>
+                    <div>
+                      <div className="flex items-center justify-between pr-2">
+                        <span className="block text-xs font-medium tracking-wider text-slate-900 transition-colors duration-200 group-hover:text-[#DC4A20]">
+                          {service.num}
+                        </span>
+                        <span
+                          aria-hidden="true"
+                          className="inline-flex h-7 w-7 -translate-x-2 items-center justify-center rounded-full bg-[#DC4A20]/10 text-[#DC4A20] opacity-0 transition-all duration-300 group-hover:translate-x-0 group-hover:opacity-100"
+                        >
+                          <HugeiconsIcon
+                            icon={ArrowRight02Icon}
+                            size={14}
+                            strokeWidth={2}
+                          />
+                        </span>
+                      </div>
+                      <h3 className="mt-10 text-[clamp(1.75rem,2.5vw,2.3rem)] leading-[1.08] font-medium tracking-[-0.03em] text-slate-950 transition-all duration-300 group-hover:translate-x-1.5 group-hover:text-[#DC4A20]">
+                        {service.title}
+                      </h3>
+                    </div>
+
+                    <p className="mt-12 text-[13px] leading-[1.6] text-slate-500 transition-transform duration-300 group-hover:translate-x-1 sm:text-sm">
+                      {service.capabilities.map((line) => (
+                        <span key={line} className="block">
+                          {line}
+                        </span>
+                      ))}
+                    </p>
+                  </Link>
+                </motion.div>
               ))}
             </div>
           </div>

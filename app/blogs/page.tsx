@@ -35,12 +35,20 @@ export default function BlogsPage() {
       {/* Static Sticky Hero Banner using current Home Hero Background */}
       <section className="sticky top-0 z-0 flex h-[52vh] min-h-[360px] w-full items-center justify-center overflow-hidden bg-slate-950 sm:h-[58vh] lg:h-[62vh]">
         <Image
-          src="/pexels-marek-piwnicki-3907296-13327776.jpg"
+          src="/Thoughtful%20Designer%E2%80%99s%20Blog%20Workspace.png"
           alt="DesignnCode Studio Blogs Hero"
           fill
           preload
           sizes="100vw"
-          className="z-0 object-cover object-center select-none"
+          className="z-0 object-cover object-center select-none md:hidden"
+        />
+        <Image
+          src="/Creative%20Blog%20Workspace%20Ideas.png"
+          alt="DesignnCode Studio Blogs Hero"
+          fill
+          preload
+          sizes="100vw"
+          className="z-0 hidden object-cover object-center select-none md:block"
         />
         <div className="hero-noise pointer-events-none absolute inset-0 z-[1]" />
         <div
