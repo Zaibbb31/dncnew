@@ -94,7 +94,7 @@ export default function Footer() {
               aria-hidden="true"
               viewBox="0 0 180 170"
               fill="none"
-              className="pointer-events-none -top-2 -right-2 absolute h-40 w-44 text-[#0A24FF]"
+              className="pointer-events-none -top-2 -right-2 absolute h-40 w-44 text-[#263BBF]"
             >
               <path
                 d="M36 -10 C 32 52, 84 96, 126 68 C 156 48, 136 -6, 98 12 C 66 28, 92 104, 152 96 C 186 92, 188 46, 156 44 C 126 42, 132 118, 188 136"
@@ -114,7 +114,7 @@ export default function Footer() {
                     <li key={item.label}>
                       <Link
                         href={item.href}
-                        className="text-[15px] font-medium text-slate-900 transition-colors hover:text-[#0A24FF]"
+                        className="text-[15px] font-medium text-slate-900 transition-colors hover:text-[#263BBF]"
                       >
                         {item.label}
                       </Link>
@@ -134,7 +134,7 @@ export default function Footer() {
                         href={item.href}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="text-[15px] font-medium text-slate-900 transition-colors hover:text-[#0A24FF]"
+                        className="text-[15px] font-medium text-slate-900 transition-colors hover:text-[#263BBF]"
                       >
                         {item.label}
                       </a>

@@ -344,25 +344,50 @@ interface LayoutMetrics {
 export default function Home() {
   const [activeCard, setActiveCard] = useState(0);
   const [cardsHovered, setCardsHovered] = useState(false);
-  const [scrollProgress, setScrollProgress] = useState(0);
-  const [aboutProgress, setAboutProgress] = useState(0);
-  const [metrics, setMetrics] = useState<LayoutMetrics>({
-    vw: 1440,
-    vh: 900,
-    navX: 98,
-    navY: 42,
-    navW: 148,
-    maxTrackShift: 1200,
-  });
+  const [isWhiteBg, setIsWhiteBg] = useState(true);
+  const [logoInFlight, setLogoInFlight] = useState(false);
+  const [isMobile, setIsMobile] = useState(false);
+
   const stageRef = useRef<HTMLElement>(null);
   const aboutRef = useRef<HTMLElement>(null);
   const horizontalTrackRef = useRef<HTMLDivElement>(null);
 
+  const pinwheelUiRef = useRef<HTMLDivElement>(null);
+  const pinwheelCenterRef = useRef<HTMLDivElement>(null);
+  const heroLayerRef = useRef<HTMLDivElement>(null);
+  const pinwheelCardRefs = useRef<Array<HTMLDivElement | null>>([]);
+
+  const logoFlightRef = useRef<HTMLDivElement>(null);
+  const logoDarkRef = useRef<HTMLImageElement>(null);
+  const logoOrangeRef = useRef<HTMLDivElement>(null);
+  const logoWhiteRef = useRef<HTMLDivElement>(null);
+
+  const aboutShakeRef = useRef<HTMLDivElement>(null);
+  const crackOverlayRef = useRef<HTMLDivElement>(null);
+  const aboutTopTextRef = useRef<HTMLDivElement>(null);
+  const aboutBottomTextRef = useRef<HTMLDivElement>(null);
+  const orangeLayerRef = useRef<HTMLDivElement>(null);
+  const bentoLayerRef = useRef<HTMLDivElement>(null);
+  const bentoTitleRef = useRef<HTMLDivElement>(null);
+  const bentoCardRefs = useRef<Array<HTMLDivElement | null>>([]);
+  const bentoCtaRef = useRef<HTMLDivElement>(null);
+
   useEffect(() => {
     let rafId = 0;
     let lastTime = 0;
+    let lastWhite = true;
+    let lastFlight = false;
+    let lastMobile = window.innerWidth < 1024;
     const targets = { hero: 0, about: 0 };
     const current = { hero: 0, about: 0 };
+    const m: LayoutMetrics = {
+      vw: window.innerWidth || 1440,
+      vh: window.innerHeight || 900,
+      navX: 98,
+      navY: 42,
+      navW: 148,
+      maxTrackShift: 1200,
+    };
 
     const readTargets = () => {
       const el = stageRef.current;
@@ -386,12 +411,197 @@ export default function Home() {
       }
     };
 
+    const applyFrame = () => {
+      const sp = current.hero;
+      const ap = current.about;
+      const mobile = m.vw < 1024;
+
+      const heroExit = smootherstep(clamp(sp / 0.72, 0, 1));
+      const morphT = smootherstep(clamp(sp / 0.85, 0, 1));
+      const pinwheelUiOpacity = smootherstep(clamp((sp - 0.42) / 0.36, 0, 1));
+
+      if (pinwheelUiRef.current) {
+        pinwheelUiRef.current.style.opacity = String(pinwheelUiOpacity);
+      }
+      if (pinwheelCenterRef.current) {
+        pinwheelCenterRef.current.style.opacity = String(pinwheelUiOpacity);
+      }
+      if (heroLayerRef.current) {
+        heroLayerRef.current.style.transform = `translate3d(0, ${-heroExit * 124}vh, 0)`;
+        heroLayerRef.current.style.pointerEvents =
+          heroExit > 0.45 ? "none" : "auto";
+      }
+
+      for (let idx = 0; idx < HERO_PINWHEEL_CARDS.length; idx++) {
+        const el = pinwheelCardRefs.current[idx];
+        if (!el) continue;
+        const card = HERO_PINWHEEL_CARDS[idx];
+        const spokeDeg = idx * 45;
+        const spokeRad = ((spokeDeg - 90) * Math.PI) / 180;
+        const pinwheelRadius = mobile ? 112 : 168;
+        const pinwheelCenterY = mobile ? 28 : 42;
+
+        const startX = mobile ? (idx - 1.5) * -14 : card.fanX * m.vw;
+        const startY = mobile
+          ? -0.16 * m.vh + idx * 3
+          : card.fanY * m.vh;
+        const endX = Math.cos(spokeRad) * pinwheelRadius;
+        const endY = Math.sin(spokeRad) * pinwheelRadius + pinwheelCenterY;
+
+        const tx = startX + (endX - startX) * morphT;
+        const ty = startY + (endY - startY) * morphT;
+        const rot = card.fanRotate + (spokeDeg - card.fanRotate) * morphT;
+        const endScale = mobile ? 0.52 : 0.5;
+        const sc = card.fanScale + (endScale - card.fanScale) * morphT;
+        const opacity = card.inInitialFan
+          ? 1
+          : smootherstep(clamp((morphT - 0.14) / 0.42, 0, 1));
+
+        el.style.transform = `translate3d(${tx}px, ${ty}px, 0) rotate(${rot}deg) scale(${sc})`;
+        el.style.opacity = String(opacity);
+      }
+
+      const inRatio = smootherstep(clamp(ap / 0.19, 0, 1));
+      const exitRatio = smootherstep(clamp((ap - 0.28) / 0.17, 0, 1));
+      const logoTravel = inRatio * (1 - exitRatio);
+
+      const contentIn = smootherstep(clamp((ap - 0.09) / 0.11, 0, 1));
+      const contentOut = 1 - smootherstep(clamp((ap - 0.28) / 0.12, 0, 1));
+      const aboutContentOpacity = contentIn * contentOut;
+      const aboutContentOffsetY = 28 * (1 - contentIn) - 24 * exitRatio;
+
+      const orangeSlideIn = smootherstep(clamp((ap - 0.3) / 0.15, 0, 1));
+      const projectTrackShift = smootherstep(clamp((ap - 0.45) / 0.15, 0, 1));
+      const orangeFadeOut = 1 - smootherstep(clamp((ap - 0.6) / 0.07, 0, 1));
+
+      const bentoTitleIn = smootherstep(clamp((ap - 0.64) / 0.09, 0, 1));
+      const bentoCardsActive = smootherstep(clamp((ap - 0.72) / 0.14, 0, 1));
+      const bentoTitleOpacity = bentoTitleIn * (1 - bentoCardsActive * 0.91);
+      const bentoCtaOpacity = smootherstep(clamp((ap - 0.86) / 0.09, 0, 1));
+
+      const nextFlight = ap > 0.005 && ap < 0.45;
+      const nextWhite = ap < 0.41 || ap >= 0.63;
+      if (nextFlight !== lastFlight) {
+        lastFlight = nextFlight;
+        setLogoInFlight(nextFlight);
+      }
+      if (nextWhite !== lastWhite) {
+        lastWhite = nextWhite;
+        setIsWhiteBg(nextWhite);
+      }
+
+      const targetLogoWidth = Math.min(m.vw * 0.72, 460);
+      const startScale = clamp(m.navW / Math.max(1, targetLogoWidth), 0.15, 1);
+
+      const punchT = clamp((ap - 0.15) / 0.06, 0, 1);
+      const punchActive = ap >= 0.15 && ap <= 0.22 ? 1 : 0;
+      const punchScaleBoost =
+        punchActive * Math.sin(punchT * Math.PI * 2) * (1 - punchT) * 0.16;
+
+      const impactShakeX =
+        punchActive * Math.sin(punchT * Math.PI * 5) * (1 - punchT) * 6;
+      const impactShakeY =
+        punchActive * Math.cos(punchT * Math.PI * 4) * (1 - punchT) * 4;
+
+      const crackSpread = easeOutCubic(clamp((ap - 0.16) / 0.05, 0, 1));
+      const crackOpacity = crackSpread * contentOut;
+
+      const flightScale =
+        (startScale + (1 - startScale) * logoTravel) * (1 + punchScaleBoost);
+      const flightDx = (m.navX - m.vw / 2) * (1 - logoTravel);
+      const flightDy = (m.navY - m.vh / 2) * (1 - logoTravel);
+
+      const logoOrangeProgress = clamp((logoTravel - 0.72) / 0.28, 0, 1);
+      const logoWhiteProgress = clamp((ap - 0.37) / 0.07, 0, 1);
+
+      if (logoFlightRef.current) {
+        logoFlightRef.current.style.width = `${targetLogoWidth}px`;
+        logoFlightRef.current.style.opacity = nextFlight ? "1" : "0";
+        logoFlightRef.current.style.visibility = nextFlight
+          ? "visible"
+          : "hidden";
+        logoFlightRef.current.style.transform = `translate3d(calc(-50% + ${flightDx}px), calc(-50% + ${flightDy}px), 0) scale(${flightScale})`;
+      }
+      if (logoDarkRef.current) {
+        logoDarkRef.current.style.opacity = String(
+          (1 - logoOrangeProgress) * (1 - logoWhiteProgress),
+        );
+      }
+      if (logoOrangeRef.current) {
+        logoOrangeRef.current.style.opacity = String(
+          logoOrangeProgress * (1 - logoWhiteProgress),
+        );
+      }
+      if (logoWhiteRef.current) {
+        logoWhiteRef.current.style.opacity = String(logoWhiteProgress);
+      }
+
+      if (aboutShakeRef.current) {
+        aboutShakeRef.current.style.transform = `translate3d(${impactShakeX}px, ${impactShakeY}px, 0)`;
+      }
+      if (crackOverlayRef.current) {
+        crackOverlayRef.current.style.opacity = String(crackOpacity);
+        crackOverlayRef.current.style.clipPath = `circle(${crackSpread * 98}% at 50% 50%)`;
+      }
+      if (aboutTopTextRef.current) {
+        aboutTopTextRef.current.style.transform = `translate3d(0, ${aboutContentOffsetY}px, 0)`;
+        aboutTopTextRef.current.style.opacity = String(aboutContentOpacity);
+        aboutTopTextRef.current.style.pointerEvents =
+          aboutContentOpacity > 0.2 ? "auto" : "none";
+      }
+      if (aboutBottomTextRef.current) {
+        aboutBottomTextRef.current.style.transform = `translate3d(0, ${aboutContentOffsetY}px, 0)`;
+        aboutBottomTextRef.current.style.opacity = String(aboutContentOpacity);
+        aboutBottomTextRef.current.style.pointerEvents =
+          aboutContentOpacity > 0.2 ? "auto" : "none";
+      }
+      if (orangeLayerRef.current) {
+        orangeLayerRef.current.style.transform = `translate3d(${(1 - orangeSlideIn) * 100}%, 0, 0)`;
+        orangeLayerRef.current.style.opacity = String(orangeFadeOut);
+        orangeLayerRef.current.style.pointerEvents =
+          orangeSlideIn > 0.75 && orangeFadeOut > 0.35 ? "auto" : "none";
+      }
+      if (horizontalTrackRef.current) {
+        horizontalTrackRef.current.style.transform = `translate3d(${-projectTrackShift * m.maxTrackShift}px, 0, 0)`;
+      }
+      if (bentoLayerRef.current) {
+        bentoLayerRef.current.style.opacity = ap > 0.62 ? "1" : "0";
+        bentoLayerRef.current.style.pointerEvents =
+          bentoCardsActive > 0.5 ? "auto" : "none";
+      }
+      if (bentoTitleRef.current) {
+        bentoTitleRef.current.style.opacity = String(bentoTitleOpacity);
+        bentoTitleRef.current.style.transform = `scale(${0.92 + bentoTitleIn * 0.08})`;
+      }
+      if (bentoCtaRef.current) {
+        bentoCtaRef.current.style.opacity = String(bentoCtaOpacity);
+        bentoCtaRef.current.style.transform = `translate3d(0, ${(1 - bentoCtaOpacity) * 16}px, 0)`;
+      }
+
+      for (let idx = 0; idx < BENTO_CARDS.length; idx++) {
+        const el = bentoCardRefs.current[idx];
+        if (!el) continue;
+        const card = BENTO_CARDS[idx];
+        const p = smootherstep(clamp((ap - card.startAt) / 0.19, 0, 1));
+        const orbitRad = ((card.orbitOffset + (1 - p) * 320) * Math.PI) / 180;
+        const orbitScale = card.orbitRadius / 280;
+        const rx = (1 - p) * m.vw * 0.48 * orbitScale;
+        const ry = (1 - p) * m.vh * 0.46 * orbitScale;
+        const tx = Math.cos(orbitRad) * rx;
+        const ty = Math.sin(orbitRad) * ry;
+        const sc = 1 + card.fromScale * (1 - p);
+        const rot = card.fromRotate * (1 - p);
+        el.style.transform = `translate3d(${tx}px, ${ty}px, 0) scale(${sc}) rotate(${rot}deg)`;
+        el.style.opacity = String(p);
+      }
+    };
+
     const tick = (now: number) => {
       const dt = lastTime ? Math.min(0.05, (now - lastTime) / 1000) : 1 / 60;
       lastTime = now;
 
       // Frame-rate-independent exponential damping for silky scroll inertia
-      const alpha = 1 - Math.exp(-11 * dt);
+      const alpha = 1 - Math.exp(-12 * dt);
       current.hero += (targets.hero - current.hero) * alpha;
       current.about += (targets.about - current.about) * alpha;
 
@@ -401,8 +611,7 @@ export default function Home() {
       if (heroDone) current.hero = targets.hero;
       if (aboutDone) current.about = targets.about;
 
-      setScrollProgress(current.hero);
-      setAboutProgress(current.about);
+      applyFrame();
 
       if (!heroDone || !aboutDone) {
         rafId = window.requestAnimationFrame(tick);
@@ -430,21 +639,26 @@ export default function Home() {
         ? Math.max(0, trackEl.scrollWidth - trackViewportW)
         : 1200;
 
-      setMetrics({
-        vw: window.innerWidth,
-        vh: window.innerHeight,
-        navX: navRect ? navRect.left + navRect.width / 2 : 98,
-        navY: navRect ? navRect.top + navRect.height / 2 : 42,
-        navW: navRect ? navRect.width : 148,
-        maxTrackShift,
-      });
+      m.vw = window.innerWidth;
+      m.vh = window.innerHeight;
+      m.navX = navRect ? navRect.left + navRect.width / 2 : 98;
+      m.navY = navRect ? navRect.top + navRect.height / 2 : 42;
+      m.navW = navRect ? navRect.width : 148;
+      m.maxTrackShift = maxTrackShift;
+
+      const nextMobile = m.vw < 1024;
+      if (nextMobile !== lastMobile) {
+        lastMobile = nextMobile;
+        setIsMobile(nextMobile);
+      }
+
       readTargets();
       current.hero = targets.hero;
       current.about = targets.about;
-      setScrollProgress(current.hero);
-      setAboutProgress(current.about);
+      applyFrame();
     };
 
+    setIsMobile(lastMobile);
     updateMetrics();
     window.addEventListener("scroll", kickLoop, { passive: true });
     window.addEventListener("resize", updateMetrics, { passive: true });
@@ -463,70 +677,6 @@ export default function Home() {
     (_, idx) => RECENT_WORK[(activeCard + idx) % RECENT_WORK.length],
   );
 
-  const heroExit = smootherstep(clamp(scrollProgress / 0.72, 0, 1));
-  const morphT = smootherstep(clamp(scrollProgress / 0.85, 0, 1));
-  const pinwheelUiOpacity = smootherstep(
-    clamp((scrollProgress - 0.42) / 0.36, 0, 1),
-  );
-  const isMobile = metrics.vw < 1024;
-
-  const inRatio = smootherstep(clamp(aboutProgress / 0.19, 0, 1));
-  const exitRatio = smootherstep(clamp((aboutProgress - 0.28) / 0.17, 0, 1));
-  const logoTravel = inRatio * (1 - exitRatio);
-
-  const contentIn = smootherstep(clamp((aboutProgress - 0.09) / 0.11, 0, 1));
-  const contentOut =
-    1 - smootherstep(clamp((aboutProgress - 0.28) / 0.12, 0, 1));
-  const aboutContentOpacity = contentIn * contentOut;
-  const aboutContentOffsetY = 28 * (1 - contentIn) - 24 * exitRatio;
-
-  const orangeSlideIn = smootherstep(
-    clamp((aboutProgress - 0.3) / 0.15, 0, 1),
-  );
-  const projectTrackShift = smootherstep(
-    clamp((aboutProgress - 0.45) / 0.15, 0, 1),
-  );
-  const orangeFadeOut =
-    1 - smootherstep(clamp((aboutProgress - 0.6) / 0.07, 0, 1));
-
-  const bentoTitleIn = smootherstep(
-    clamp((aboutProgress - 0.64) / 0.09, 0, 1),
-  );
-  const bentoCardsActive = smootherstep(
-    clamp((aboutProgress - 0.72) / 0.14, 0, 1),
-  );
-  const bentoTitleOpacity = bentoTitleIn * (1 - bentoCardsActive * 0.91);
-  const bentoCtaOpacity = smootherstep(
-    clamp((aboutProgress - 0.86) / 0.09, 0, 1),
-  );
-
-  const logoInFlight = aboutProgress > 0.005 && aboutProgress < 0.45;
-  const isWhiteBg = aboutProgress < 0.41 || aboutProgress >= 0.63;
-
-  const targetLogoWidth = Math.min(metrics.vw * 0.72, 460);
-  const startScale = clamp(metrics.navW / Math.max(1, targetLogoWidth), 0.15, 1);
-
-  const punchT = clamp((aboutProgress - 0.15) / 0.06, 0, 1);
-  const punchActive = aboutProgress >= 0.15 && aboutProgress <= 0.22 ? 1 : 0;
-  const punchScaleBoost =
-    punchActive * Math.sin(punchT * Math.PI * 2) * (1 - punchT) * 0.16;
-
-  const impactShakeX =
-    punchActive * Math.sin(punchT * Math.PI * 5) * (1 - punchT) * 6;
-  const impactShakeY =
-    punchActive * Math.cos(punchT * Math.PI * 4) * (1 - punchT) * 4;
-
-  const crackSpread = easeOutCubic(clamp((aboutProgress - 0.16) / 0.05, 0, 1));
-  const crackOpacity = crackSpread * contentOut;
-
-  const flightScale =
-    (startScale + (1 - startScale) * logoTravel) * (1 + punchScaleBoost);
-  const flightDx = (metrics.navX - metrics.vw / 2) * (1 - logoTravel);
-  const flightDy = (metrics.navY - metrics.vh / 2) * (1 - logoTravel);
-
-  const logoOrangeProgress = clamp((logoTravel - 0.72) / 0.28, 0, 1);
-  const logoWhiteProgress = clamp((aboutProgress - 0.37) / 0.07, 0, 1);
-
   return (
     <main className="flex flex-1 flex-col bg-white">
       <Navbar isLightBg={isWhiteBg} hideLogo={logoInFlight} />
@@ -543,11 +693,10 @@ export default function Home() {
         />
 
         <div className="sticky top-0 h-screen w-full overflow-hidden bg-[#FFFFFF]">
-          {/* LOWER LAYER (Revealed under the dripping green hero): Warm Cream Pinwheel Section */}
+          {/* LOWER LAYER (Revealed under the dripping green hero): White Pinwheel Section */}
           <div
-            style={{
-              opacity: pinwheelUiOpacity,
-            }}
+            ref={pinwheelUiRef}
+            style={{ opacity: 0 }}
             className="absolute inset-0 z-10 flex flex-col items-center justify-between px-4 pt-20 pb-8 will-change-opacity sm:px-8 sm:pt-24 lg:px-14"
           >
             {/* Corner Micro Labels + Top Heading */}
@@ -609,9 +758,8 @@ export default function Home() {
 
           {/* Center Badge pinned to exact center of the 8-card circle formation */}
           <div
-            style={{
-              opacity: pinwheelUiOpacity,
-            }}
+            ref={pinwheelCenterRef}
+            style={{ opacity: 0 }}
             className="pointer-events-none absolute inset-0 z-30 flex items-center justify-center will-change-opacity"
           >
             <div
@@ -633,10 +781,7 @@ export default function Home() {
 
           {/* UPPER LAYER: Deep Forest Green Hero + Organic Dripping Liquid Bottom */}
           <div
-            style={{
-              transform: `translate3d(0, ${-heroExit * 124}vh, 0)`,
-              pointerEvents: heroExit > 0.45 ? "none" : "auto",
-            }}
+            ref={heroLayerRef}
             className="absolute inset-x-0 top-0 z-20 flex h-screen w-full flex-col justify-start bg-[#143728] px-5 pt-20 pb-8 text-white will-change-transform sm:px-8 lg:justify-center lg:px-14 lg:pt-20 lg:pb-10"
           >
             <div className="relative z-10 mx-auto grid w-full max-w-[1360px] grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-10">
@@ -781,7 +926,7 @@ export default function Home() {
                 <div className="mt-6">
                   <Link
                     href="/contact"
-                    className="inline-flex h-10 items-center gap-2 rounded-full bg-[#F4C414] px-6 text-xs font-semibold tracking-tight text-slate-950 shadow-md transition hover:bg-[#FFD32C]"
+                    className="inline-flex h-10 items-center gap-2 rounded-full bg-[#E8BD24] px-6 text-xs font-semibold tracking-tight text-slate-950 shadow-md transition hover:bg-[#F0C83B]"
                   >
                     <span>Start a project</span>
                     <HugeiconsIcon
@@ -946,7 +1091,7 @@ export default function Home() {
                 onClick={cycleWork}
                 className={`relative z-10 flex w-full cursor-pointer items-center justify-between rounded-xl px-4 py-2.5 text-[11px] font-semibold tracking-[0.06em] text-white uppercase shadow-md transition-colors duration-300 active:scale-[0.99] ${
                   cardsHovered
-                    ? "bg-[#FF4400] hover:bg-[#E83E00]"
+                    ? "bg-[#DC4A20] hover:bg-[#C63F18]"
                     : "bg-[#141619] hover:bg-black"
                 }`}
               >
@@ -971,38 +1116,14 @@ export default function Home() {
 
           {/* SHARED MORPHING LAYER: 8 White-Bordered Cards moving from Hero Fan -> Centered Pinwheel */}
           <div className="pointer-events-none absolute inset-0 z-[25] flex items-center justify-center">
-            {HERO_PINWHEEL_CARDS.map((card, idx) => {
-              const spokeDeg = idx * 45;
-              const spokeRad = ((spokeDeg - 90) * Math.PI) / 180;
-              const pinwheelRadius = isMobile ? 112 : 168;
-              const pinwheelCenterY = isMobile ? 28 : 42;
-
-              const startX = isMobile
-                ? (idx - 1.5) * -14
-                : card.fanX * metrics.vw;
-              const startY = isMobile
-                ? -0.16 * metrics.vh + idx * 3
-                : card.fanY * metrics.vh;
-              const endX = Math.cos(spokeRad) * pinwheelRadius;
-              const endY =
-                Math.sin(spokeRad) * pinwheelRadius + pinwheelCenterY;
-
-              const tx = startX + (endX - startX) * morphT;
-              const ty = startY + (endY - startY) * morphT;
-              const rot =
-                card.fanRotate + (spokeDeg - card.fanRotate) * morphT;
-              const endScale = isMobile ? 0.52 : 0.5;
-              const sc = card.fanScale + (endScale - card.fanScale) * morphT;
-              const opacity = card.inInitialFan
-                ? 1
-                : smootherstep(clamp((morphT - 0.14) / 0.42, 0, 1));
-
-              return (
+            {HERO_PINWHEEL_CARDS.map((card, idx) => (
                 <div
                   key={card.id}
+                  ref={(el) => {
+                    pinwheelCardRefs.current[idx] = el;
+                  }}
                   style={{
-                    transform: `translate3d(${tx}px, ${ty}px, 0) rotate(${rot}deg) scale(${sc})`,
-                    opacity,
+                    opacity: card.inInitialFan ? 1 : 0,
                     zIndex: card.inInitialFan ? 20 - idx : 10 + idx,
                   }}
                   className="absolute h-[210px] w-[154px] overflow-hidden rounded-2xl border-[5px] border-white bg-slate-950 shadow-[0_22px_50px_rgba(15,23,42,0.22)] will-change-[transform,opacity] sm:h-[245px] sm:w-[180px] lg:h-[399px] lg:w-[291px]"
@@ -1027,66 +1148,61 @@ export default function Home() {
                     </span>
                   </div>
                 </div>
-              );
-            })}
+            ))}
           </div>
         </div>
       </section>
 
       {/* Traveling Logo Overlay (Smooth flight: top-left -> orange center -> top-left) */}
-      {logoInFlight && (
-        <div
-          aria-hidden="true"
-          style={{
-            width: `${targetLogoWidth}px`,
-            transform: `translate3d(calc(-50% + ${flightDx}px), calc(-50% + ${flightDy}px), 0) scale(${flightScale})`,
-          }}
-          className="pointer-events-none fixed top-1/2 left-1/2 z-30 origin-center will-change-transform"
-        >
-          <div className="relative aspect-[255/76] w-full">
-            <Image
-              src="/DNC%20logo.svg"
-              alt=""
-              fill
-              unoptimized
-              style={{
-                opacity: (1 - logoOrangeProgress) * (1 - logoWhiteProgress),
-              }}
-              className="object-contain brightness-0"
-            />
-            <div
-              style={{
-                opacity: logoOrangeProgress * (1 - logoWhiteProgress),
-                backgroundColor: "#FF4400",
-                WebkitMaskImage: 'url("/DNC%20logo.svg")',
-                maskImage: 'url("/DNC%20logo.svg")',
-                WebkitMaskSize: "contain",
-                maskSize: "contain",
-                WebkitMaskRepeat: "no-repeat",
-                maskRepeat: "no-repeat",
-                WebkitMaskPosition: "center",
-                maskPosition: "center",
-              }}
-              className="absolute inset-0"
-            />
-            <div
-              style={{
-                opacity: logoWhiteProgress,
-                backgroundColor: "#FFFFFF",
-                WebkitMaskImage: 'url("/DNC%20logo.svg")',
-                maskImage: 'url("/DNC%20logo.svg")',
-                WebkitMaskSize: "contain",
-                maskSize: "contain",
-                WebkitMaskRepeat: "no-repeat",
-                maskRepeat: "no-repeat",
-                WebkitMaskPosition: "center",
-                maskPosition: "center",
-              }}
-              className="absolute inset-0"
-            />
-          </div>
+      <div
+        ref={logoFlightRef}
+        aria-hidden="true"
+        style={{ opacity: 0, visibility: "hidden" }}
+        className="pointer-events-none fixed top-1/2 left-1/2 z-30 origin-center will-change-transform"
+      >
+        <div className="relative aspect-[255/76] w-full">
+          <Image
+            ref={logoDarkRef}
+            src="/DNC%20logo.svg"
+            alt=""
+            fill
+            unoptimized
+            className="object-contain brightness-0"
+          />
+          <div
+            ref={logoOrangeRef}
+            style={{
+              opacity: 0,
+              backgroundColor: "#DC4A20",
+              WebkitMaskImage: 'url("/DNC%20logo.svg")',
+              maskImage: 'url("/DNC%20logo.svg")',
+              WebkitMaskSize: "contain",
+              maskSize: "contain",
+              WebkitMaskRepeat: "no-repeat",
+              maskRepeat: "no-repeat",
+              WebkitMaskPosition: "center",
+              maskPosition: "center",
+            }}
+            className="absolute inset-0"
+          />
+          <div
+            ref={logoWhiteRef}
+            style={{
+              opacity: 0,
+              backgroundColor: "#FFFFFF",
+              WebkitMaskImage: 'url("/DNC%20logo.svg")',
+              maskImage: 'url("/DNC%20logo.svg")',
+              WebkitMaskSize: "contain",
+              maskSize: "contain",
+              WebkitMaskRepeat: "no-repeat",
+              maskRepeat: "no-repeat",
+              WebkitMaskPosition: "center",
+              maskPosition: "center",
+            }}
+            className="absolute inset-0"
+          />
         </div>
-      )}
+      </div>
 
       {/* Below-Video Stage: About Logo Showcase -> Orange Projects -> White Bento Grid */}
       <section
@@ -1097,17 +1213,16 @@ export default function Home() {
         <div className="sticky top-0 h-screen w-full overflow-hidden">
           {/* Layer 1: White About Section (Shakes slightly & cracks from center on logo punch) */}
           <div
-            style={{
-              transform: `translate3d(${impactShakeX}px, ${impactShakeY}px, 0)`,
-            }}
+            ref={aboutShakeRef}
             className="relative flex h-full w-full flex-col justify-between px-6 pt-20 pb-8 will-change-transform sm:px-10 sm:pt-24 sm:pb-10 lg:px-14 lg:pt-8 lg:pb-12"
           >
             {/* Natural Cracked White Surface Overlay (radiates organically from impact center) */}
             <div
+              ref={crackOverlayRef}
               aria-hidden="true"
               style={{
-                opacity: crackOpacity,
-                clipPath: `circle(${crackSpread * 98}% at 50% 50%)`,
+                opacity: 0,
+                clipPath: "circle(0% at 50% 50%)",
               }}
               className="pointer-events-none absolute inset-0 z-[2] will-change-[clip-path,opacity]"
             >
@@ -1390,11 +1505,8 @@ export default function Home() {
             </div>
             {/* Top-Left Headline */}
             <div
-              style={{
-                transform: `translate3d(0, ${aboutContentOffsetY}px, 0)`,
-                opacity: aboutContentOpacity,
-                pointerEvents: aboutContentOpacity > 0.2 ? "auto" : "none",
-              }}
+              ref={aboutTopTextRef}
+              style={{ opacity: 0, pointerEvents: "none" }}
               className="relative z-10 max-w-xl will-change-transform"
             >
               <h2 className="text-[clamp(2rem,4.4vw,3.65rem)] leading-[1.04] font-semibold tracking-[-0.035em] text-slate-950">
@@ -1442,11 +1554,8 @@ export default function Home() {
 
             {/* Bottom-Right Copy + Underlined CTA */}
             <div
-              style={{
-                transform: `translate3d(0, ${aboutContentOffsetY}px, 0)`,
-                opacity: aboutContentOpacity,
-                pointerEvents: aboutContentOpacity > 0.2 ? "auto" : "none",
-              }}
+              ref={aboutBottomTextRef}
+              style={{ opacity: 0, pointerEvents: "none" }}
               className="relative z-10 self-end will-change-transform lg:mr-[4vw] lg:mb-6"
             >
               <p className="max-w-[270px] text-sm leading-relaxed font-normal text-slate-600 sm:text-[15px]">
@@ -1469,20 +1578,17 @@ export default function Home() {
 
           {/* Layer 2: Orange Projects Showcase (Slides from Right to Left, then fades off to white) */}
           <div
+            ref={orangeLayerRef}
             style={{
-              transform: `translate3d(${(1 - orangeSlideIn) * 100}%, 0, 0)`,
-              opacity: orangeFadeOut,
-              pointerEvents:
-                orangeSlideIn > 0.75 && orangeFadeOut > 0.35 ? "auto" : "none",
+              transform: "translate3d(100%, 0, 0)",
+              opacity: 1,
+              pointerEvents: "none",
             }}
-            className="absolute inset-0 z-20 flex flex-col justify-center overflow-hidden bg-[#FF4400] px-6 pt-20 pb-10 text-white will-change-[transform,opacity] sm:px-10 sm:pt-24 lg:px-14 lg:pt-24"
+            className="absolute inset-0 z-20 flex flex-col justify-center overflow-hidden bg-[#DC4A20] px-6 pt-20 pb-10 text-white will-change-[transform,opacity] sm:px-10 sm:pt-24 lg:px-14 lg:pt-24"
           >
             <div className="w-full overflow-visible">
               <div
                 ref={horizontalTrackRef}
-                style={{
-                  transform: `translate3d(${-projectTrackShift * metrics.maxTrackShift}px, 0, 0)`,
-                }}
                 className="flex w-max items-center gap-10 will-change-transform sm:gap-12 lg:gap-16"
               >
                 {/* Heading moves smoothly with the cards from right to left */}
@@ -1539,7 +1645,7 @@ export default function Home() {
                       </div>
 
                       {project.badge && (
-                        <span className="absolute right-4 -bottom-4 z-10 -rotate-3 bg-white px-4 py-1.5 text-sm font-black tracking-[-0.02em] text-[#FF4400] uppercase shadow-lg sm:text-base">
+                        <span className="absolute right-4 -bottom-4 z-10 -rotate-3 bg-white px-4 py-1.5 text-sm font-black tracking-[-0.02em] text-[#DC4A20] uppercase shadow-lg sm:text-base">
                           {project.badge}
                         </span>
                       )}
@@ -1567,18 +1673,17 @@ export default function Home() {
 
           {/* Layer 3: White Bento Grid Section ("OVER 100 WEBSITES FLASHED" -> Cards fly in & assemble) */}
           <div
+            ref={bentoLayerRef}
             style={{
-              opacity: aboutProgress > 0.62 ? 1 : 0,
-              pointerEvents: bentoCardsActive > 0.5 ? "auto" : "none",
+              opacity: 0,
+              pointerEvents: "none",
             }}
             className="absolute inset-0 z-30 flex flex-col items-center justify-center overflow-hidden bg-transparent px-4 pt-20 pb-6 sm:px-6 lg:px-10 lg:pt-24 lg:pb-8"
           >
             {/* Centered Display Text Behind Bento Cards */}
             <div
-              style={{
-                opacity: bentoTitleOpacity,
-                transform: `scale(${0.92 + bentoTitleIn * 0.08})`,
-              }}
+              ref={bentoTitleRef}
+              style={{ opacity: 0 }}
               className="pointer-events-none absolute inset-0 z-0 flex items-center justify-center px-6 text-center will-change-[transform,opacity]"
             >
               <h2 className="text-[clamp(2.5rem,7.2vw,6.5rem)] leading-[0.9] font-semibold tracking-[-0.045em] text-slate-950 uppercase">
@@ -1630,27 +1735,13 @@ export default function Home() {
             {/* Assembling Bento Grid (25% smaller, exact uniform gaps, revolving spiral entry) */}
             <div className="relative z-10 mx-auto flex w-full max-w-[360px] flex-col gap-3 sm:max-w-[540px] md:max-w-[1020px]">
               <div className="grid auto-rows-[100px] grid-cols-2 gap-2.5 sm:auto-rows-[140px] sm:gap-3 md:auto-rows-[185px] md:grid-cols-12 md:gap-3">
-                {BENTO_CARDS.map((card) => {
-                  const p = smootherstep(
-                    clamp((aboutProgress - card.startAt) / 0.19, 0, 1),
-                  );
-                  const orbitRad =
-                    ((card.orbitOffset + (1 - p) * 320) * Math.PI) / 180;
-                  const orbitScale = card.orbitRadius / 280;
-                  const rx = (1 - p) * metrics.vw * 0.48 * orbitScale;
-                  const ry = (1 - p) * metrics.vh * 0.46 * orbitScale;
-                  const tx = Math.cos(orbitRad) * rx;
-                  const ty = Math.sin(orbitRad) * ry;
-                  const sc = 1 + card.fromScale * (1 - p);
-                  const rot = card.fromRotate * (1 - p);
-
-                  return (
+                {BENTO_CARDS.map((card, idx) => (
                     <div
                       key={card.id}
-                      style={{
-                        transform: `translate3d(${tx}px, ${ty}px, 0) scale(${sc}) rotate(${rot}deg)`,
-                        opacity: p,
+                      ref={(el) => {
+                        bentoCardRefs.current[idx] = el;
                       }}
+                      style={{ opacity: 0 }}
                       className={`group relative h-full w-full overflow-hidden rounded-xl bg-slate-100 shadow-[0_12px_30px_rgba(15,23,42,0.1)] ring-1 ring-slate-950/8 will-change-[transform,opacity] sm:rounded-2xl ${card.spanClass}`}
                     >
                       {card.mediaType === "video" ? (
@@ -1706,16 +1797,13 @@ export default function Home() {
                         </p>
                       </div>
                     </div>
-                  );
-                })}
+                ))}
               </div>
 
               {/* Bottom-Right CTA */}
               <div
-                style={{
-                  opacity: bentoCtaOpacity,
-                  transform: `translate3d(0, ${(1 - bentoCtaOpacity) * 16}px, 0)`,
-                }}
+                ref={bentoCtaRef}
+                style={{ opacity: 0 }}
                 className="flex justify-end pt-1 will-change-[transform,opacity]"
               >
                 <a

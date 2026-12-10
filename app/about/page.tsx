@@ -154,6 +154,8 @@ export default function AboutPage() {
 
   useEffect(() => {
     let raf = 0;
+    let lastLight = false;
+    let lastOriginVw = 0;
 
     const update = () => {
       const vh = window.innerHeight || 800;
@@ -172,7 +174,10 @@ export default function AboutPage() {
           light = true;
         }
       }
-      setIsLightBg(light);
+      if (light !== lastLight) {
+        lastLight = light;
+        setIsLightBg(light);
+      }
 
       if (storySectionRef.current) {
         const rect = storySectionRef.current.getBoundingClientRect();
@@ -198,15 +203,19 @@ export default function AboutPage() {
         const cProgress = clamp(-cRect.top / cScrollable, 0, 1);
         const focusIdx = cProgress * (CLIENTS_WHEEL.length - 1);
         const stepDeg = 15;
+        const originChanged = vw !== lastOriginVw;
         const originRadius = Math.round(Math.max(240, vw * 0.34));
+        if (originChanged) lastOriginVw = vw;
 
         for (let i = 0; i < CLIENTS_WHEEL.length; i++) {
           const el = clientItemRefs.current[i];
           if (!el) continue;
           const relDeg = (focusIdx - i) * stepDeg;
           const op = Math.abs(relDeg) > 62 ? 0 : clamp(1 - Math.abs(relDeg) / 54, 0, 1);
-          el.style.transformOrigin = `calc(100% + ${originRadius}px) 50%`;
-          el.style.transform = `translateY(-50%) rotate(${relDeg}deg)`;
+          if (originChanged) {
+            el.style.transformOrigin = `calc(100% + ${originRadius}px) 50%`;
+          }
+          el.style.transform = `translate3d(0, -50%, 0) rotate(${relDeg}deg)`;
           el.style.opacity = String(op);
           el.style.visibility = op <= 0.01 ? "hidden" : "visible";
         }
@@ -238,13 +247,13 @@ export default function AboutPage() {
       {/* Top Editorial Hero Section */}
       <section
         ref={heroRef}
-        className="relative z-20 flex min-h-[88vh] w-full flex-col items-center justify-center overflow-x-clip bg-[#1A34F7] px-5 pt-28 pb-20 text-white sm:min-h-[92vh] sm:px-8 lg:px-14"
+        className="relative z-20 flex min-h-[88vh] w-full flex-col items-center justify-center overflow-x-clip bg-[#263BBF] px-5 pt-28 pb-20 text-white sm:min-h-[92vh] sm:px-8 lg:px-14"
       >
         {/* Top-Right Orange 8-Petal Asterisk */}
         <svg
           aria-hidden="true"
           viewBox="0 0 120 120"
-          className="pointer-events-none absolute top-[22%] right-[6%] h-16 w-16 text-[#FF4400] sm:top-[24%] sm:right-[8%] sm:h-24 sm:w-24"
+          className="pointer-events-none absolute top-[22%] right-[6%] h-16 w-16 text-[#DC4A20] sm:top-[24%] sm:right-[8%] sm:h-24 sm:w-24"
         >
           {[0, 45, 90, 135].map((angle) => (
             <rect
@@ -268,7 +277,7 @@ export default function AboutPage() {
         >
           <path
             d="M60 6 C68 6 72 14 79 16 C86 18 93 13 98 19 C103 25 99 33 102 40 C105 47 114 50 114 58 C114 66 105 69 102 76 C99 83 103 91 98 97 C93 103 86 98 79 100 C72 102 68 110 60 110 C52 110 48 102 41 100 C34 98 27 103 22 97 C17 91 21 83 18 76 C15 69 6 66 6 58 C6 50 15 47 18 40 C21 33 17 25 22 19 C27 13 34 18 41 16 C48 14 52 6 60 6 Z"
-            fill="#FF8AC9"
+            fill="#EE9EC3"
           />
           <ellipse cx="47" cy="52" rx="4.5" ry="7.5" fill="#141619" />
           <ellipse cx="73" cy="52" rx="4.5" ry="7.5" fill="#141619" />
@@ -287,7 +296,7 @@ export default function AboutPage() {
             <svg
               aria-hidden="true"
               viewBox="0 0 24 24"
-              className="h-3.5 w-3.5 text-[#DBFF00]"
+              className="h-3.5 w-3.5 text-[#D8E66B]"
               fill="currentColor"
             >
               <path d="M12 0 L14.8 9.2 L24 12 L14.8 14.8 L12 24 L9.2 14.8 L0 12 L9.2 9.2 Z" />
@@ -351,7 +360,7 @@ export default function AboutPage() {
                 stepDuration={0.35}
                 blur={8}
                 distance={30}
-                className="justify-center text-[#DBFF00]"
+                className="justify-center text-[#D8E66B]"
               />
             </span>
           </h1>
@@ -361,7 +370,7 @@ export default function AboutPage() {
             decision has a reason.
           </p>
 
-          <span className="mt-12 inline-flex items-center rounded-full bg-[#DBFF00] px-4 py-1 text-xs font-semibold tracking-tight text-slate-950 shadow-sm">
+          <span className="mt-12 inline-flex items-center rounded-full bg-[#D8E66B] px-4 py-1 text-xs font-semibold tracking-tight text-slate-950 shadow-sm">
             DesignnCode
           </span>
         </div>
@@ -371,7 +380,7 @@ export default function AboutPage() {
           aria-hidden="true"
           viewBox="0 0 1440 210"
           preserveAspectRatio="none"
-          className="pointer-events-none absolute top-full right-0 left-0 -mt-px h-[120px] w-full text-[#1A34F7] sm:h-[165px] lg:h-[205px]"
+          className="pointer-events-none absolute top-full right-0 left-0 -mt-px h-[120px] w-full text-[#263BBF] sm:h-[165px] lg:h-[205px]"
         >
           <path
             fill="currentColor"

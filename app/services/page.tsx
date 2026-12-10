@@ -223,7 +223,7 @@ export default function ServicesPage() {
           <p className="font-caveat mb-1 text-2xl font-medium tracking-tight text-white/95 sm:text-3xl">
             Our
           </p>
-          <h1 className="text-[clamp(3.25rem,8.5vw,5.75rem)] leading-[0.9] font-semibold tracking-[-0.045em] text-[#DBFF00] uppercase select-none">
+          <h1 className="text-[clamp(3.25rem,8.5vw,5.75rem)] leading-[0.9] font-semibold tracking-[-0.045em] text-[#D8E66B] uppercase select-none">
             <BlurText
               as="span"
               text="SERVICES"
@@ -309,7 +309,7 @@ export default function ServicesPage() {
                     <span className="block text-xs font-medium tracking-wider text-slate-900">
                       {service.num}
                     </span>
-                    <h3 className="mt-10 text-[clamp(1.75rem,2.5vw,2.3rem)] leading-[1.08] font-medium tracking-[-0.03em] text-slate-950 transition-colors duration-200 group-hover:text-[#FF4400]">
+                    <h3 className="mt-10 text-[clamp(1.75rem,2.5vw,2.3rem)] leading-[1.08] font-medium tracking-[-0.03em] text-slate-950 transition-colors duration-200 group-hover:text-[#DC4A20]">
                       {service.title}
                     </h3>
                   </div>
@@ -390,7 +390,7 @@ export default function ServicesPage() {
                     />
                   </div>
                   <div className="mt-3.5 flex items-center justify-between px-1">
-                    <h3 className="text-base font-medium tracking-tight text-slate-950 transition-colors group-hover:text-[#FF4400] sm:text-lg">
+                    <h3 className="text-base font-medium tracking-tight text-slate-950 transition-colors group-hover:text-[#DC4A20] sm:text-lg">
                       {project.title}
                     </h3>
                     <span className="rounded-md bg-[#F3F1EC] px-2.5 py-1 text-[11px] font-medium tracking-[0.06em] text-slate-600 uppercase">

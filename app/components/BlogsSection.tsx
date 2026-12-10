@@ -86,12 +86,12 @@ export default function BlogsSection() {
                   />
                 </div>
 
-                <div className="mt-3 flex-1 rounded-xl p-4 transition-colors duration-300 group-hover:bg-[#FF4400]/[0.07]">
+                <div className="mt-3 flex-1 rounded-xl p-4 transition-colors duration-300 group-hover:bg-[#DC4A20]/[0.07]">
                   <span className="inline-flex w-fit items-center rounded-md bg-[#F3F1EC] px-2.5 py-1 text-[11px] font-medium tracking-[0.06em] text-slate-600 uppercase">
                     {post.date}
                   </span>
 
-                  <h3 className="mt-3.5 text-lg leading-[1.15] font-medium tracking-[-0.02em] text-slate-950 uppercase transition-colors duration-200 group-hover:text-[#FF4400] sm:text-[21px]">
+                  <h3 className="mt-3.5 text-lg leading-[1.15] font-medium tracking-[-0.02em] text-slate-950 uppercase transition-colors duration-200 group-hover:text-[#DC4A20] sm:text-[21px]">
                     <BlurText
                       as="span"
                       text={post.title}

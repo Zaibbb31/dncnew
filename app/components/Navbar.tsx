@@ -168,18 +168,18 @@ export default function Navbar({
             >
               {/* Card Header */}
               <div className="flex items-center justify-end gap-3 lg:justify-between">
-                <span className="text-[12px] font-semibold tracking-[0.04em] text-[#1A34F7] uppercase sm:text-[13px]">
+                <span className="text-[12px] font-semibold tracking-[0.04em] text-[#263BBF] uppercase sm:text-[13px]">
                   MENU
                 </span>
                 <span
                   aria-hidden="true"
-                  className="h-3.5 w-px bg-[#1A34F7]/25 lg:hidden"
+                  className="h-3.5 w-px bg-[#263BBF]/25 lg:hidden"
                 />
                 <button
                   type="button"
                   onClick={() => setMenuOpen(false)}
                   aria-label="Close menu"
-                  className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg text-[#1A34F7] transition hover:bg-[#1A34F7]/10"
+                  className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg text-[#263BBF] transition hover:bg-[#263BBF]/10"
                 >
                   <HugeiconsIcon icon={Cancel01Icon} size={18} strokeWidth={2} />
                 </button>
@@ -202,7 +202,7 @@ export default function Navbar({
                     <Link
                       href={item.href}
                       onClick={() => setMenuOpen(false)}
-                      className="block text-[28px] leading-[1.12] font-semibold tracking-[-0.035em] text-[#1A1A1A] uppercase transition hover:text-[#1A34F7] lg:text-[34px]"
+                      className="block text-[28px] leading-[1.12] font-semibold tracking-[-0.035em] text-[#1A1A1A] uppercase transition hover:text-[#263BBF] lg:text-[34px]"
                     >
                       {item.label}
                     </Link>
@@ -212,7 +212,7 @@ export default function Navbar({
 
               {/* Footer: Live Time + Social Icons */}
               <div className="mt-12 flex items-center justify-between lg:mt-14">
-                <span className="text-xs font-semibold tracking-tight text-[#1A34F7] uppercase lg:text-sm">
+                <span className="text-xs font-semibold tracking-tight text-[#263BBF] uppercase lg:text-sm">
                   {currentTime || " "}
                 </span>
 
@@ -222,7 +222,7 @@ export default function Navbar({
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label="LinkedIn"
-                    className="inline-flex items-center justify-center text-[#1A34F7] transition hover:opacity-80 lg:h-9 lg:w-9 lg:rounded-md lg:bg-[#EAEBEC] lg:hover:bg-[#DFE1E4]"
+                    className="inline-flex items-center justify-center text-[#263BBF] transition hover:opacity-80 lg:h-9 lg:w-9 lg:rounded-md lg:bg-[#EAEBEC] lg:hover:bg-[#DFE1E4]"
                   >
                     <HugeiconsIcon
                       icon={Linkedin01Icon}
@@ -239,7 +239,7 @@ export default function Navbar({
                       setSubmitted(false);
                       setChatOpen(true);
                     }}
-                    className="inline-flex items-center justify-center text-[#1A34F7] transition hover:opacity-80 lg:h-9 lg:w-9 lg:rounded-md lg:bg-[#EAEBEC] lg:hover:bg-[#DFE1E4]"
+                    className="inline-flex items-center justify-center text-[#263BBF] transition hover:opacity-80 lg:h-9 lg:w-9 lg:rounded-md lg:bg-[#EAEBEC] lg:hover:bg-[#DFE1E4]"
                   >
                     <HugeiconsIcon icon={Mail01Icon} size={16} strokeWidth={1.9} />
                   </a>
@@ -248,7 +248,7 @@ export default function Navbar({
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label="Instagram"
-                    className="inline-flex items-center justify-center text-[#1A34F7] transition hover:opacity-80 lg:h-9 lg:w-9 lg:rounded-md lg:bg-[#EAEBEC] lg:hover:bg-[#DFE1E4]"
+                    className="inline-flex items-center justify-center text-[#263BBF] transition hover:opacity-80 lg:h-9 lg:w-9 lg:rounded-md lg:bg-[#EAEBEC] lg:hover:bg-[#DFE1E4]"
                   >
                     <HugeiconsIcon
                       icon={InstagramIcon}

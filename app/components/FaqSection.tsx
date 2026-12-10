@@ -99,7 +99,7 @@ export default function FaqSection({
                     <span className="shrink-0 text-xs font-medium tracking-wider text-slate-900 sm:text-sm">
                       {item.num}
                     </span>
-                    <span className="text-[15px] leading-snug font-medium tracking-[-0.015em] text-slate-950 transition-colors group-hover:text-[#FF4400] sm:text-[17px]">
+                    <span className="text-[15px] leading-snug font-medium tracking-[-0.015em] text-slate-950 transition-colors group-hover:text-[#DC4A20] sm:text-[17px]">
                       {item.question}
                     </span>
                   </div>

@@ -122,13 +122,13 @@ export default function ContactPage() {
                   stepDuration={0.35}
                   blur={8}
                   distance={30}
-                  className="text-[#0A24FF]"
+                  className="text-[#263BBF]"
                 />
               </h1>
 
               {submitted ? (
-                <div className="mt-8 rounded-xl border border-[#FF4400]/30 bg-[#FF4400]/[0.06] p-7">
-                  <div className="inline-flex h-8 w-8 items-center justify-center rounded-md bg-[#FF4400] text-white">
+                <div className="mt-8 rounded-xl border border-[#DC4A20]/30 bg-[#DC4A20]/[0.06] p-7">
+                  <div className="inline-flex h-8 w-8 items-center justify-center rounded-md bg-[#DC4A20] text-white">
                     <HugeiconsIcon
                       icon={Tick02Icon}
                       size={18}
@@ -170,7 +170,7 @@ export default function ContactPage() {
                             onClick={() => selectTopic(topic)}
                             className={`flex w-full cursor-pointer items-center justify-between rounded-lg border px-4 py-3.5 text-left text-sm font-medium transition-colors sm:px-5 sm:py-4 sm:text-[15px] ${
                               checked
-                                ? "border-[#FF4400] bg-[#FF4400]/[0.06] text-slate-950"
+                                ? "border-[#DC4A20] bg-[#DC4A20]/[0.06] text-slate-950"
                                 : "border-slate-200 bg-white text-slate-700 hover:border-slate-400 hover:text-slate-950"
                             }`}
                           >
@@ -178,7 +178,7 @@ export default function ContactPage() {
                             <span
                               className={`flex h-5 w-5 items-center justify-center rounded-[4px] border transition-colors ${
                                 checked
-                                  ? "border-[#FF4400] bg-[#FF4400] text-white"
+                                  ? "border-[#DC4A20] bg-[#DC4A20] text-white"
                                   : "border-slate-300 bg-transparent text-transparent"
                               }`}
                             >
@@ -197,7 +197,7 @@ export default function ContactPage() {
                           href="https://wa.me/"
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-2 text-sm font-medium text-slate-950 transition hover:text-[#0A24FF]"
+                          className="inline-flex items-center gap-2 text-sm font-medium text-slate-950 transition hover:text-[#263BBF]"
                         >
                           <span>Message via WhatsApp</span>
                           <HugeiconsIcon icon={ArrowRight02Icon} size={14} />
@@ -220,7 +220,7 @@ export default function ContactPage() {
                         value={name}
                         onChange={(e) => setName(e.target.value)}
                         placeholder="Your name"
-                        className="w-full rounded-lg border border-slate-200 bg-white px-4 py-3.5 text-sm text-slate-950 placeholder:text-slate-400 focus:border-[#FF4400] focus:outline-none"
+                        className="w-full rounded-lg border border-slate-200 bg-white px-4 py-3.5 text-sm text-slate-950 placeholder:text-slate-400 focus:border-[#DC4A20] focus:outline-none"
                       />
                       <input
                         type="email"
@@ -228,7 +228,7 @@ export default function ContactPage() {
                         value={email}
                         onChange={(e) => setEmail(e.target.value)}
                         placeholder="Work email"
-                        className="w-full rounded-lg border border-slate-200 bg-white px-4 py-3.5 text-sm text-slate-950 placeholder:text-slate-400 focus:border-[#FF4400] focus:outline-none"
+                        className="w-full rounded-lg border border-slate-200 bg-white px-4 py-3.5 text-sm text-slate-950 placeholder:text-slate-400 focus:border-[#DC4A20] focus:outline-none"
                       />
                       <input
                         type="tel"
@@ -236,14 +236,14 @@ export default function ContactPage() {
                         value={phone}
                         onChange={(e) => setPhone(e.target.value)}
                         placeholder="Phone number"
-                        className="w-full rounded-lg border border-slate-200 bg-white px-4 py-3.5 text-sm text-slate-950 placeholder:text-slate-400 focus:border-[#FF4400] focus:outline-none"
+                        className="w-full rounded-lg border border-slate-200 bg-white px-4 py-3.5 text-sm text-slate-950 placeholder:text-slate-400 focus:border-[#DC4A20] focus:outline-none"
                       />
                       <textarea
                         rows={3}
                         value={notes}
                         onChange={(e) => setNotes(e.target.value)}
                         placeholder="Tell us the story you want to build..."
-                        className="w-full rounded-lg border border-slate-200 bg-white px-4 py-3.5 text-sm text-slate-950 placeholder:text-slate-400 focus:border-[#FF4400] focus:outline-none"
+                        className="w-full rounded-lg border border-slate-200 bg-white px-4 py-3.5 text-sm text-slate-950 placeholder:text-slate-400 focus:border-[#DC4A20] focus:outline-none"
                       />
 
                       <div className="flex items-center justify-between pt-3">
@@ -261,7 +261,7 @@ export default function ContactPage() {
                         </button>
                         <button
                           type="submit"
-                          className="inline-flex cursor-pointer items-center gap-2 rounded-lg bg-[#FF4400] px-5 py-2.5 text-xs font-semibold tracking-[0.06em] text-white uppercase transition hover:bg-[#E03B00]"
+                          className="inline-flex cursor-pointer items-center gap-2 rounded-lg bg-[#DC4A20] px-5 py-2.5 text-xs font-semibold tracking-[0.06em] text-white uppercase transition hover:bg-[#E03B00]"
                         >
                           <span>Send inquiry</span>
                           <HugeiconsIcon
@@ -282,7 +282,7 @@ export default function ContactPage() {
                   <div
                     key={idx}
                     className={`h-[3px] w-full rounded-full transition-colors duration-300 ${
-                      submitted || step >= idx ? "bg-[#FF4400]" : "bg-slate-200"
+                      submitted || step >= idx ? "bg-[#DC4A20]" : "bg-slate-200"
                     }`}
                   />
                 ))}
@@ -309,7 +309,7 @@ export default function ContactPage() {
                 <div className="px-5 py-3.5">
                   <div className="flex items-center gap-2 text-base font-semibold text-slate-950">
                     <span>100%</span>
-                    <span className="inline-flex h-4 w-4 items-center justify-center rounded-[3px] bg-[#0A24FF] text-white">
+                    <span className="inline-flex h-4 w-4 items-center justify-center rounded-[3px] bg-[#263BBF] text-white">
                       <HugeiconsIcon
                         icon={Tick02Icon}
                         size={11}
@@ -334,7 +334,7 @@ export default function ContactPage() {
                 <HugeiconsIcon
                   icon={StarIcon}
                   size={15}
-                  className="text-[#FF4400]"
+                  className="text-[#DC4A20]"
                 />
               </div>
               <p className="mt-0.5 text-xs text-slate-500">at Google</p>
@@ -390,14 +390,14 @@ export default function ContactPage() {
                       onClick={() => setActiveTestimonial(idx)}
                       className={`relative cursor-pointer border-r border-slate-200 px-3 py-4 text-center text-[11px] font-semibold tracking-[0.08em] uppercase transition last:border-r-0 ${
                         isActive
-                          ? "bg-[#FF4400]/[0.05] text-slate-950"
+                          ? "bg-[#DC4A20]/[0.05] text-slate-950"
                           : "text-slate-400 hover:text-slate-700"
                       }`}
                     >
                       {isActive && (
                         <span
                           aria-hidden="true"
-                          className="absolute inset-x-0 top-0 h-[2.5px] bg-[#FF4400]"
+                          className="absolute inset-x-0 top-0 h-[2.5px] bg-[#DC4A20]"
                         />
                       )}
                       {item.brand}

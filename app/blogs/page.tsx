@@ -52,7 +52,7 @@ export default function BlogsPage() {
           <p className="font-caveat mb-1 text-2xl font-medium tracking-tight text-white/95 sm:text-3xl">
             Our
           </p>
-          <h1 className="text-[clamp(3.25rem,8.5vw,5.75rem)] leading-[0.9] font-semibold tracking-[-0.045em] text-[#DBFF00] uppercase select-none">
+          <h1 className="text-[clamp(3.25rem,8.5vw,5.75rem)] leading-[0.9] font-semibold tracking-[-0.045em] text-[#D8E66B] uppercase select-none">
             <BlurText
               as="span"
               text="BLOGS"
@@ -94,12 +94,12 @@ export default function BlogsPage() {
                     />
                   </div>
 
-                  <div className="mt-3 flex-1 rounded-xl p-4 transition-colors duration-300 group-hover:bg-[#FF4400]/[0.07]">
+                  <div className="mt-3 flex-1 rounded-xl p-4 transition-colors duration-300 group-hover:bg-[#DC4A20]/[0.07]">
                     <span className="inline-flex w-fit items-center rounded-md bg-[#F3F1EC] px-2.5 py-1 text-[11px] font-medium tracking-[0.06em] text-slate-600 uppercase">
                       {post.date}
                     </span>
 
-                    <h2 className="mt-3.5 text-lg leading-[1.15] font-medium tracking-[-0.02em] text-slate-950 uppercase transition-colors duration-200 group-hover:text-[#FF4400] sm:text-[21px]">
+                    <h2 className="mt-3.5 text-lg leading-[1.15] font-medium tracking-[-0.02em] text-slate-950 uppercase transition-colors duration-200 group-hover:text-[#DC4A20] sm:text-[21px]">
                       <BlurText
                         as="span"
                         text={post.title}
