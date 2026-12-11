@@ -6,6 +6,7 @@ import { motion } from "motion/react";
 import Navbar from "../components/Navbar";
 import BlurText from "../components/BlurText";
 import FaqSection from "../components/FaqSection";
+import TestimonialSection from "../components/TestimonialSection";
 import Footer from "../components/Footer";
 
 type StoryToken =
@@ -490,6 +491,10 @@ export default function AboutPage() {
         </div>
       </section>
 
+
+      <div className="relative z-20 mt-[15px] mb-[15px]">
+        <TestimonialSection />
+      </div>
 
       <div className="relative z-20">
         <FaqSection />

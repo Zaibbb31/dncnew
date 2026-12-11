@@ -3,15 +3,15 @@
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { motion } from "motion/react";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { ArrowRight02Icon } from "@hugeicons/core-free-icons";
 import Navbar from "./components/Navbar";
 import BlogsSection from "./components/BlogsSection";
 import FaqSection from "./components/FaqSection";
+import NumbersSection from "./components/NumbersSection";
+import TestimonialSection from "./components/TestimonialSection";
 import Footer from "./components/Footer";
 import BlurText from "./components/BlurText";
-import { SERVICES_DATA } from "./lib/services";
 
 const RECENT_WORK = [
   {
@@ -214,6 +214,7 @@ export default function Home() {
 
   const stageRef = useRef<HTMLElement>(null);
   const aboutRef = useRef<HTMLElement>(null);
+  const lightSectionsRef = useRef<HTMLDivElement>(null);
   const horizontalTrackRef = useRef<HTMLDivElement>(null);
 
   const pinwheelUiRef = useRef<HTMLDivElement>(null);
@@ -337,7 +338,11 @@ export default function Home() {
       const projectTrackShift = smootherstep(clamp((ap - 0.7) / 0.3, 0, 1));
 
       const nextFlight = ap > 0.005 && ap < 0.65;
-      const nextWhite = sp >= 0.42 && ap < 0.58;
+      // The blog, testimonial and FAQ sections are light, so the logo must be dark there.
+      const lightRect = lightSectionsRef.current?.getBoundingClientRect();
+      const overLightSections =
+        !!lightRect && lightRect.top <= 44 && lightRect.bottom > 44;
+      const nextWhite = (sp >= 0.42 && ap < 0.58) || overLightSections;
       if (nextFlight !== lastFlight) {
         lastFlight = nextFlight;
         setLogoInFlight(nextFlight);
@@ -977,7 +982,7 @@ export default function Home() {
       <section
         ref={aboutRef}
         id="about"
-        className="relative mt-[15px] mb-[15px] h-[460vh] w-full overflow-x-clip bg-white text-slate-950"
+        className="relative mt-[15px] h-[460vh] w-full overflow-x-clip bg-white text-slate-950"
       >
         <div className="sticky top-0 h-screen w-full overflow-hidden">
           {/* Layer 1: White About Section (Shakes slightly & cracks from center on logo punch) */}
@@ -1442,92 +1447,19 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Services Ticker Strip (Right -> Left) + Studio In Numbers Section */}
-      <section className="relative z-20 mt-[15px] mb-[15px] w-full overflow-hidden">
-        {/* Moving Services Strip (Right to Left) */}
-        <div className="w-full overflow-hidden bg-[#141619] py-4 sm:py-5">
-          <motion.div
-            animate={{ x: ["0%", "-50%"] }}
-            transition={{ duration: 24, repeat: Infinity, ease: "linear" }}
-            className="flex w-max shrink-0 items-center"
-          >
-            {[...SERVICES_DATA, ...SERVICES_DATA, ...SERVICES_DATA, ...SERVICES_DATA].map(
-              (service, idx) => (
-                <div
-                  key={`${service.slug}-${idx}`}
-                  className="flex shrink-0 items-center"
-                >
-                  <Link
-                    href={`/services/${service.slug}`}
-                    className="px-6 text-[clamp(1.6rem,3.4vw,2.85rem)] font-bold tracking-[-0.03em] text-white uppercase transition-colors hover:text-[#D8E66B] sm:px-8"
-                  >
-                    {service.title}
-                  </Link>
-                  <svg
-                    aria-hidden="true"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="#DC4A20"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    className="h-5 w-5 shrink-0 sm:h-6 sm:w-6"
-                  >
-                    <path d="M12 2L14.5 9.5L22 12L14.5 14.5L12 22L9.5 14.5L2 12L9.5 9.5L12 2Z" />
-                  </svg>
-                </div>
-              ),
-            )}
-          </motion.div>
+      {/* Crossing service ribbons + studio numbers */}
+      <NumbersSection />
+
+      <div ref={lightSectionsRef} className="flex w-full flex-col">
+        <BlogsSection />
+
+        <div className="relative z-20 mt-[15px] mb-[15px]">
+          <TestimonialSection />
         </div>
 
-        {/* In Numbers Band */}
-        <div className="w-full bg-[#C93B19] px-5 py-14 text-white sm:px-8 sm:py-20 lg:px-14">
-          <div className="mx-auto w-full max-w-[1360px]">
-            <div className="inline-flex items-center gap-2 text-[11px] font-semibold tracking-[0.14em] text-white/95 uppercase">
-              <span className="h-1.5 w-1.5 rounded-full bg-white" />
-              <span>IN NUMBERS</span>
-            </div>
-
-            <div className="mt-10 grid grid-cols-1 gap-10 sm:mt-12 sm:grid-cols-3 sm:gap-8 lg:gap-12">
-              {[
-                {
-                  figure: "100+",
-                  caption:
-                    "Websites, Shopify flagships & digital products shipped worldwide",
-                },
-                {
-                  figure: "50+",
-                  caption:
-                    "Ambitious startups & global brands partnered from spark to launch",
-                },
-                {
-                  figure: "1",
-                  caption:
-                    "Very curly studio mascot keeping a close eye on every pixel",
-                },
-              ].map((stat) => (
-                <div
-                  key={stat.figure}
-                  className="border-t border-white/25 pt-6 sm:pt-8"
-                >
-                  <p className="text-[clamp(3rem,5.4vw,4.75rem)] leading-none font-bold tracking-[-0.04em] text-white">
-                    {stat.figure}
-                  </p>
-                  <p className="mt-4 max-w-[260px] text-xs leading-relaxed font-medium text-white/90 sm:text-sm">
-                    {stat.caption}
-                  </p>
-                </div>
-              ))}
-            </div>
-          </div>
+        <div className="relative z-20 mt-[15px] mb-[15px]">
+          <FaqSection />
         </div>
-      </section>
-
-      <BlogsSection />
-
-      <div className="relative z-20 mt-[15px] mb-[15px]">
-        <FaqSection />
       </div>
 
       <Footer />
