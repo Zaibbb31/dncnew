@@ -69,11 +69,11 @@ const STATUSES: LeadStatus[] = [
 ];
 
 const TOPIC_OPTIONS = [
-  "New website",
-  "Relaunch",
-  "Better Google ranking",
-  "Found by AI",
-  "Something else",
+  "UI/UX Design",
+  "Website Development",
+  "Marketing",
+  "Branding",
+  "Social Media",
   "Quick Chat",
 ];
 

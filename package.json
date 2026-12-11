@@ -14,9 +14,6 @@
     "@hugeicons/react": "^1.1.10",
     "@react-three/drei": "^10.7.9",
     "@react-three/fiber": "^9.8.2",
-<<<<<<< HEAD
-    "gsap": "^3.15.1",
-=======
     "@tiptap/extension-code-block-lowlight": "^3.35.2",
     "@tiptap/extension-color": "^3.35.2",
     "@tiptap/extension-highlight": "^3.35.2",
@@ -38,8 +35,8 @@
     "@tiptap/react": "^3.35.2",
     "@tiptap/starter-kit": "^3.35.2",
     "firebase": "^13.5.0",
+    "gsap": "^3.15.1",
     "lowlight": "^3.3.0",
->>>>>>> 89c305e (created the admin panel leads project and blogs with crud operation)
     "motion": "^15.0.1",
     "next": "16.5.0",
     "react": "19.3.1",
