@@ -104,10 +104,14 @@ const CAROUSEL_PROJECTS: CarouselProject[] = [
 export default function ServicesPage() {
   const heroRef = useRef<HTMLElement>(null);
   const whiteSheetRef = useRef<HTMLElement>(null);
+  const servicesScrollRef = useRef<HTMLElement>(null);
+  const serviceTitleRefs = useRef<Array<HTMLAnchorElement | null>>([]);
+  const serviceFloatImgRefs = useRef<Array<HTMLDivElement | null>>([]);
   const carouselRef = useRef<HTMLDivElement>(null);
   const [isLightBg, setIsLightBg] = useState(false);
   const [cogSpin, setCogSpin] = useState(0);
   const [codeFlip, setCodeFlip] = useState(false);
+  const [activeServiceIdx, setActiveServiceIdx] = useState(0);
 
   const rawMouseX = useMotionValue(0);
   const rawMouseY = useMotionValue(0);
@@ -149,16 +153,77 @@ export default function ServicesPage() {
   };
 
   useEffect(() => {
-    const onScroll = () => {
-      if (!heroRef.current) return;
-      const rect = heroRef.current.getBoundingClientRect();
-      setIsLightBg(rect.bottom <= 88);
+    let raf = 0;
+    let lastActive = 0;
+
+    const update = () => {
+      if (heroRef.current) {
+        const rect = heroRef.current.getBoundingClientRect();
+        setIsLightBg(rect.bottom <= 88);
+      }
+
+      if (servicesScrollRef.current) {
+        const vh = window.innerHeight || 800;
+        const vw = window.innerWidth || 1280;
+        const rect = servicesScrollRef.current.getBoundingClientRect();
+        const scrollable = Math.max(1, rect.height - vh);
+        const progress = Math.min(1, Math.max(0, -rect.top / scrollable));
+
+        const total = SERVICES_DATA.length;
+        const segSize = 1 / total;
+        const nextActive = Math.min(total - 1, Math.floor(progress * total));
+        if (nextActive !== lastActive) {
+          lastActive = nextActive;
+          setActiveServiceIdx(nextActive);
+        }
+
+        for (let i = 0; i < total; i++) {
+          const titleEl = serviceTitleRefs.current[i];
+          const imgEl = serviceFloatImgRefs.current[i];
+          const center = (i + 0.5) * segSize;
+          const dist = Math.abs(progress - center) / (segSize * 0.5);
+          const focus = Math.min(
+            1,
+            Math.max(0, 1 - Math.max(0, dist - 0.15) / 0.85),
+          );
+
+          if (titleEl) {
+            titleEl.style.opacity = String(0.2 + focus * 0.8);
+          }
+
+          if (imgEl) {
+            const localT = (progress - i * segSize) / segSize;
+            const visibleT = i === 0 && progress === 0 ? 0.06 : localT;
+            if (visibleT <= 0 || visibleT >= 1) {
+              imgEl.style.opacity = "0";
+            } else {
+              const fade =
+                Math.min(1, visibleT / 0.1) *
+                Math.min(1, (1 - visibleT) / 0.1);
+              const yVh = 58 - visibleT * 116;
+              const xVw = vw >= 768 ? (i % 2 === 0 ? -20 : 20) : 0;
+              const rot = (i % 2 === 0 ? -4 : 4) * (1 - visibleT * 0.45);
+              imgEl.style.opacity = String(fade);
+              imgEl.style.transform = `translate3d(${xVw}vw, ${yVh}vh, 0) rotate(${rot}deg)`;
+            }
+          }
+        }
+      }
     };
 
-    onScroll();
+    const onScroll = () => {
+      if (raf) return;
+      raf = window.requestAnimationFrame(() => {
+        raf = 0;
+        update();
+      });
+    };
+
+    update();
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onScroll);
     return () => {
+      if (raf) window.cancelAnimationFrame(raf);
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onScroll);
     };
@@ -445,7 +510,7 @@ export default function ServicesPage() {
       {/* 4-Card Service Highlights */}
       <section
         ref={whiteSheetRef}
-        className="relative z-10 mb-[15px] bg-white px-4 pt-24 pb-10 sm:px-6 sm:pt-32 sm:pb-12 lg:px-10"
+        className="relative z-10 mb-[15px] bg-white px-4 pt-[140px] pb-10 sm:px-6 sm:pt-[190px] sm:pb-12 lg:px-10 lg:pt-[230px]"
       >
         <div className="mx-auto w-full max-w-[1320px]">
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -494,99 +559,140 @@ export default function ServicesPage() {
               </motion.div>
             ))}
           </div>
+        </div>
+      </section>
 
-          {/* Left-Aligned Heading + Services Grid */}
-          <div className="mt-[15px] mb-[15px] pt-8 sm:pt-10">
-            <div className="max-w-xl text-left">
-              <h2 className="text-[clamp(2rem,4vw,3.15rem)] leading-[1.02] font-semibold tracking-[-0.035em] text-slate-950">
-                <BlurText
-                  as="span"
-                  text="What we craft."
-                  effect="blur"
-                  animateBy="words"
-                  direction="top"
-                  staggerFrom="start"
-                  trigger="view"
-                  delay={80}
-                  stepDuration={0.35}
-                  blur={8}
-                  distance={30}
-                />
-              </h2>
-              <p className="mt-3.5 text-sm leading-relaxed text-slate-600 sm:text-base">
-                Five core disciplines engineered to take your brand from first
-                spark to unforgettable digital flagship.
-              </p>
-            </div>
+      {/* Sticky Scroll-Scrubbed Services Spotlight (Opacity + Rising Image per Service) */}
+      <section
+        ref={servicesScrollRef}
+        className="relative mt-[15px] mb-[15px] h-[380vh] w-full bg-white"
+      >
+        <div className="sticky top-0 flex h-screen w-full flex-col items-center justify-between overflow-hidden bg-white px-4 pt-24 pb-10 sm:px-8 sm:pt-28 sm:pb-12">
+          {/* Top Eyebrow */}
+          <p className="relative z-10 text-[11px] font-medium tracking-[0.14em] text-slate-600 uppercase">
+            (SERVICES WE OFFER)
+          </p>
 
-            <div className="mt-12 grid grid-cols-1 gap-y-12 md:grid-cols-3 md:gap-x-8 md:gap-y-14">
-              {SERVICES_DATA.map((service, idx) => (
-                <motion.div
-                  key={service.slug}
-                  initial={{ opacity: 0, y: 28 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, amount: 0.2 }}
-                  transition={{
-                    duration: 0.6,
-                    delay: idx * 0.08,
-                    ease: [0.22, 1, 0.36, 1],
-                  }}
-                  whileHover={{ y: -4 }}
-                >
-                  <Link
-                    href={`/services/${service.slug}`}
-                    className="group relative flex min-h-[260px] flex-col justify-between rounded-r-2xl py-5 pr-6 pl-6 transition-all duration-300 hover:bg-white hover:shadow-[0_18px_42px_rgba(15,23,42,0.09)] sm:min-h-[300px] sm:py-6 sm:pr-7 sm:pl-8"
-                  >
-                    {/* Base Vertical Hairline */}
-                    <motion.span
-                      aria-hidden="true"
-                      initial={{ scaleY: 0 }}
-                      whileInView={{ scaleY: 1 }}
-                      viewport={{ once: true, amount: 0.2 }}
-                      transition={{
-                        duration: 0.65,
-                        delay: idx * 0.08,
-                        ease: [0.22, 1, 0.36, 1],
-                      }}
-                      className="absolute top-0 bottom-0 left-0 w-px origin-top bg-slate-200"
-                    />
-
-                    {/* Orange Line Drawing Down From Top on Hover */}
-                    <span
-                      aria-hidden="true"
-                      className="absolute top-0 bottom-0 left-0 w-[2px] origin-top scale-y-0 bg-[#DC4A20] transition-transform duration-400 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-y-100"
-                    />
-
-                    <div>
-                      <div className="flex items-center justify-between pr-2">
-                        <span className="text-xs font-medium tracking-wider text-slate-900">
-                          {service.num}
-                        </span>
-                        <HugeiconsIcon
-                          icon={ArrowRight02Icon}
-                          size={16}
-                          strokeWidth={1.75}
-                          className="-translate-x-2 text-slate-950 opacity-0 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-0 group-hover:opacity-100"
-                        />
-                      </div>
-
-                      <h3 className="mt-10 text-[clamp(1.85rem,2.7vw,2.45rem)] leading-[1.06] font-medium tracking-[-0.03em] text-slate-950 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-1.5">
-                        {service.title}
-                      </h3>
-                    </div>
-
-                    <p className="mt-12 text-[13px] leading-[1.65] text-slate-500 transition-colors duration-300 group-hover:text-slate-800 sm:text-sm">
-                      {service.capabilities.map((line) => (
-                        <span key={line} className="block">
-                          {line}
-                        </span>
-                      ))}
-                    </p>
-                  </Link>
-                </motion.div>
-              ))}
-            </div>
+          {/* Center Stacked Giant Service Titles */}
+          <div className="relative z-10 flex w-full max-w-5xl flex-col items-center justify-center gap-1 text-center sm:gap-2">
+            {SERVICES_DATA.map((service, idx) => (
+              <Link
+                key={service.slug}
+                href={`/services/${service.slug}`}
+                ref={(el) => {
+                  serviceTitleRefs.current[idx] = el;
+                }}
+                style={{ opacity: idx === 0 ? 1 : 0.2 }}
+                className="text-[clamp(1.85rem,5vw,4.35rem)] leading-[0.98] font-semibold tracking-[-0.04em] text-slate-950 uppercase"
+              >
+                {service.title}
+              </Link>
+            ))}
           </div>
+
+          {/* Rising Service Content Cards (Bottom -> Top on Scroll) */}
+          <div className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center overflow-hidden">
+            {SERVICES_DATA.map((service, idx) => {
+              const cardThemes = [
+                {
+                  card: "bg-[#143728] text-white border-white/10",
+                  accent: "text-[#D8E66B]",
+                  dot: "bg-[#D8E66B]",
+                  pill: "border-white/15 bg-white/[0.08] text-white/85",
+                  divider: "border-white/10",
+                  body: "text-white/80",
+                },
+                {
+                  card: "bg-[#263BBF] text-white border-white/10",
+                  accent: "text-[#6EE7B7]",
+                  dot: "bg-[#6EE7B7]",
+                  pill: "border-white/15 bg-white/[0.08] text-white/85",
+                  divider: "border-white/10",
+                  body: "text-white/85",
+                },
+                {
+                  card: "bg-[#DC4A20] text-white border-white/10",
+                  accent: "text-[#FEF08A]",
+                  dot: "bg-[#FEF08A]",
+                  pill: "border-white/20 bg-white/[0.12] text-white",
+                  divider: "border-white/15",
+                  body: "text-white/90",
+                },
+                {
+                  card: "bg-[#26171C] text-white border-white/10",
+                  accent: "text-[#EE9EC3]",
+                  dot: "bg-[#EE9EC3]",
+                  pill: "border-white/15 bg-white/[0.08] text-white/85",
+                  divider: "border-white/10",
+                  body: "text-white/80",
+                },
+                {
+                  card: "bg-[#E5E9EE] text-slate-950 border-slate-950/10",
+                  accent: "text-[#143728]",
+                  dot: "bg-[#143728]",
+                  pill: "border-slate-950/15 bg-white/70 text-slate-800",
+                  divider: "border-slate-950/10",
+                  body: "text-slate-700",
+                },
+              ];
+              const theme = cardThemes[idx % cardThemes.length];
+
+              return (
+                <div
+                  key={`float-${service.slug}`}
+                  ref={(el) => {
+                    serviceFloatImgRefs.current[idx] = el;
+                  }}
+                  style={{ opacity: 0 }}
+                  className={`absolute w-[265px] rounded-2xl border p-5 shadow-[0_24px_60px_rgba(15,23,42,0.18)] will-change-[transform,opacity] sm:w-[310px] sm:p-6 lg:w-[345px] ${theme.card}`}
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span
+                      className={`text-[11px] font-semibold tracking-[0.12em] ${theme.accent}`}
+                    >
+                      {service.num}
+                    </span>
+                    <span
+                      className={`rounded-full border px-2.5 py-0.5 text-[10px] font-medium tracking-[0.08em] uppercase ${theme.pill}`}
+                    >
+                      {service.timeline}
+                    </span>
+                  </div>
+
+                  <h3 className="mt-3.5 text-lg font-semibold tracking-tight sm:text-xl">
+                    {service.title}
+                  </h3>
+
+                  <ul
+                    className={`mt-3 space-y-1.5 border-t pt-3 ${theme.divider}`}
+                  >
+                    {service.deliverables.slice(0, 3).map((item) => (
+                      <li
+                        key={item}
+                        className={`flex items-start gap-2 text-xs leading-snug ${theme.body}`}
+                      >
+                        <span
+                          aria-hidden="true"
+                          className={`mt-1.5 h-1 w-1 shrink-0 rounded-full ${theme.dot}`}
+                        />
+                        <span>{item}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              );
+            })}
+          </div>
+
+          {/* Bottom Centered Uppercase Description */}
+          <p className="relative z-10 max-w-xl text-center text-[11px] leading-relaxed font-medium tracking-[0.04em] text-slate-700 uppercase sm:text-xs">
+            {SERVICES_DATA[activeServiceIdx]?.tagline}
+          </p>
+        </div>
+      </section>
+
+      <section className="relative z-10 mt-[15px] mb-[15px] bg-white px-4 pt-6 pb-10 sm:px-6 sm:pb-12 lg:px-10">
+        <div className="mx-auto w-full max-w-[1320px]">
 
           {/* Centered Heading + 4:3 Projects Carousel */}
           <div className="mt-[15px] mb-[15px] pt-8 sm:pt-10">

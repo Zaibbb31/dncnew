@@ -28,46 +28,52 @@ async function ProjectDetailContent({
 
   return (
     <>
-      {/* Static Sticky Project Hero Image (matching Services page sticky hero) */}
-      <section className="sticky top-0 z-0 flex h-[52vh] min-h-[360px] w-full items-center justify-center overflow-hidden bg-slate-950 sm:h-[58vh] lg:h-[64vh]">
-        <Image
-          src={project.image}
-          alt={project.title}
-          fill
-          preload
-          sizes="100vw"
-          className="z-0 object-cover object-center select-none"
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 z-[1] bg-gradient-to-t from-slate-950/65 via-slate-950/20 to-slate-950/35"
-        />
+      {/* Full-Viewport Scrolling Project Hero (10px Padding on All 4 Sides + Bottom-Left Editorial Overlay) */}
+      <section className="relative z-0 h-screen min-h-[560px] w-full bg-white p-[10px]">
+        <div className="relative flex h-full w-full items-end overflow-hidden rounded-2xl bg-slate-950 sm:rounded-3xl">
+          <Image
+            src={project.image}
+            alt={project.title}
+            fill
+            preload
+            sizes="100vw"
+            className="z-0 object-cover object-center select-none"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 z-[1] bg-gradient-to-t from-slate-950/85 via-slate-950/30 to-slate-950/15"
+          />
 
-        <div className="relative z-10 flex flex-col items-center px-4 text-center">
-          <span className="mb-2 inline-flex items-center rounded-full bg-white/15 px-3 py-1 text-[11px] font-semibold tracking-[0.12em] text-white uppercase backdrop-blur-sm">
-            {project.num} · {project.tag}
-          </span>
-          <h1 className="text-[clamp(2.4rem,6.5vw,5rem)] leading-[0.94] font-semibold tracking-[-0.04em] text-white uppercase select-none">
-            <BlurText
-              as="span"
-              text={project.title}
-              effect="blur"
-              animateBy="words"
-              direction="top"
-              staggerFrom="start"
-              trigger="load"
-              delay={60}
-              stepDuration={0.35}
-              blur={10}
-              distance={35}
-              className="justify-center"
-            />
-          </h1>
+          <div className="relative z-10 mx-auto w-full max-w-[1360px] px-5 pb-12 sm:px-8 sm:pb-16 lg:px-14 lg:pb-20">
+            <p className="text-xs font-medium tracking-[0.02em] text-white/85 sm:text-sm">
+              {project.tag}{" "}
+              <span aria-hidden="true" className="mx-1.5">
+                •
+              </span>{" "}
+              {project.timeline}
+            </p>
+            <h1 className="mt-2.5 max-w-4xl text-[clamp(2rem,4.3vw,3.55rem)] leading-[1.08] font-medium tracking-[-0.03em] text-white">
+              <BlurText
+                as="span"
+                text={project.tagline}
+                effect="blur"
+                animateBy="words"
+                direction="top"
+                staggerFrom="start"
+                trigger="load"
+                delay={55}
+                stepDuration={0.35}
+                blur={8}
+                distance={26}
+                className="justify-start"
+              />
+            </h1>
+          </div>
         </div>
       </section>
 
-      {/* Rounded White Sheet Sliding Up Over Sticky Project Image */}
-      <section className="relative z-10 -mt-8 mb-[15px] rounded-t-[28px] bg-white px-4 pt-10 pb-12 shadow-[0_-20px_50px_rgba(15,23,42,0.12)] sm:-mt-10 sm:rounded-t-[36px] sm:px-6 sm:pt-12 sm:pb-14 lg:px-10">
+      {/* Project Case Study Content */}
+      <section className="relative z-10 bg-white px-4 pt-10 pb-12 sm:px-6 sm:pt-12 sm:pb-14 lg:px-10">
         <div className="mx-auto w-full max-w-[1180px]">
           <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-14">
             {/* Left Sticky Summary Column with Timeline & Visit Website CTA */}
@@ -183,7 +189,7 @@ export default function WorkDetailPage({
         <ProjectDetailContent params={params} />
       </Suspense>
 
-      <div className="relative z-20">
+      <div className="relative z-20 bg-white pt-[15px]">
         <FaqSection />
       </div>
 

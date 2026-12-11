@@ -349,7 +349,7 @@ export default function BlogsPage() {
       {/* Blog Cards Section */}
       <section
         ref={whiteSheetRef}
-        className="relative z-10 mb-[15px] bg-white px-4 pt-24 pb-12 sm:px-6 sm:pt-32 sm:pb-14 lg:px-10"
+        className="relative z-10 mb-[15px] bg-white px-4 pt-[140px] pb-12 sm:px-6 sm:pt-[190px] sm:pb-14 lg:px-10 lg:pt-[230px]"
       >
         <div className="mx-auto w-full max-w-[1280px]">
           <div className="grid grid-cols-1 gap-8 md:grid-cols-3 md:gap-7">

@@ -1,12 +1,16 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import dynamic from "next/dynamic";
 import Image from "next/image";
 import Link from "next/link";
 import Navbar from "../components/Navbar";
-import BlurText from "../components/BlurText";
 import Footer from "../components/Footer";
 import { PROJECTS_DATA } from "../lib/projects";
+
+const WorkMascot = dynamic(() => import("../components/WorkMascot"), {
+  ssr: false,
+});
 
 const UPPER_RING_PROJECTS = PROJECTS_DATA.slice(0, 4);
 const LOWER_RING_PROJECTS = PROJECTS_DATA.slice(4, 8);
@@ -40,7 +44,7 @@ export default function WorkPage() {
     const applyScrollTransforms = () => {
       if (heroWrapRef.current) {
         const rect = heroWrapRef.current.getBoundingClientRect();
-        const scrollable = Math.max(1, rect.height - vh);
+        const scrollable = Math.max(1, vh * 0.65);
         const p = clamp(-rect.top / scrollable, 0, 1);
         heroScrollRef.current = p;
 
@@ -54,7 +58,7 @@ export default function WorkPage() {
         }
         if (titleLayerRef.current) {
           titleLayerRef.current.style.opacity = String(titleFade);
-          titleLayerRef.current.style.transform = `scale(${1 - (1 - titleFade) * 0.08})`;
+          titleLayerRef.current.style.transform = `translateZ(0px) rotateX(6deg) scale(${1 - (1 - titleFade) * 0.08})`;
         }
       }
     };
@@ -111,10 +115,10 @@ export default function WorkPage() {
       <Navbar isLightBg />
 
       {/* 3D Revolving Projects Hero Section (spins & fans out into grid on scroll) */}
-      <section ref={heroWrapRef} className="relative mb-[15px] h-[155vh] w-full bg-white">
+      <section ref={heroWrapRef} className="relative mb-[15px] h-screen w-full bg-white">
         <div
           ref={ringsLayerRef}
-          className="sticky top-0 flex h-screen w-full items-center justify-center overflow-hidden bg-white pt-20 will-change-opacity"
+          className="sticky top-0 flex h-full w-full items-center justify-center overflow-hidden bg-white pt-16 will-change-opacity"
         >
           {/* 3D Perspective Stage */}
           <div
@@ -215,56 +219,27 @@ export default function WorkPage() {
                   );
                 })}
               </div>
+              {/* Centered Interactive 3D Mascot at Orbit Origin (z = 0) so front cards pass in front and back cards pass behind */}
+              <div
+                ref={titleLayerRef}
+                style={{ transform: "translateZ(0px) rotateX(6deg)" }}
+                className="pointer-events-auto relative flex items-center justify-center will-change-[transform,opacity]"
+              >
+                <WorkMascot />
+              </div>
             </div>
-          </div>
-
-          {/* Centered Bold Headline */}
-          <div
-            ref={titleLayerRef}
-            className="relative z-20 mx-auto max-w-4xl px-4 text-center will-change-[transform,opacity]"
-          >
-            <h1 className="text-[clamp(2.35rem,6.4vw,5.4rem)] leading-[0.94] font-semibold tracking-[-0.04em] text-slate-950 uppercase drop-shadow-[0_4px_24px_rgba(255,255,255,0.9)]">
-              <BlurText
-                as="span"
-                text="OVER 100 PROJECTS"
-                effect="blur"
-                animateBy="words"
-                direction="top"
-                staggerFrom="start"
-                trigger="load"
-                delay={90}
-                stepDuration={0.35}
-                blur={10}
-                distance={40}
-                className="justify-center"
-              />
-              <BlurText
-                as="span"
-                text="BLOWN AWAY."
-                effect="blur"
-                animateBy="words"
-                direction="top"
-                staggerFrom="start"
-                trigger="load"
-                delay={160}
-                stepDuration={0.35}
-                blur={10}
-                distance={40}
-                className="justify-center"
-              />
-            </h1>
           </div>
         </div>
       </section>
 
       {/* Static 2-Column Staggered Projects Grid */}
-      <section className="relative z-20 -mt-[24vh] mb-[15px] bg-transparent px-4 pt-10 pb-12 sm:px-6 sm:pb-14 lg:px-10">
+      <section className="relative z-20 mb-[15px] bg-white px-4 pt-6 pb-12 sm:px-6 sm:pb-14 lg:px-10">
         <div className="mx-auto w-full max-w-[1280px]">
-          <div className="grid grid-cols-1 gap-x-10 gap-y-16 md:grid-cols-2 lg:gap-x-14 lg:gap-y-24">
+          <div className="grid grid-cols-1 gap-x-8 gap-y-10 md:grid-cols-2 lg:gap-x-12 lg:gap-y-14">
             {WORK_GRID_PROJECTS.map((project, idx) => (
               <article
                 key={project.slug}
-                className={idx % 2 === 1 ? "md:mt-20 lg:mt-24" : ""}
+                className={idx % 2 === 1 ? "md:mt-10 lg:mt-12" : ""}
               >
                 <div className="group">
                   <Link href={`/work/${project.slug}`} className="block">

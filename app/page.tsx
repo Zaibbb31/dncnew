@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { motion } from "motion/react";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { ArrowRight02Icon } from "@hugeicons/core-free-icons";
 import Navbar from "./components/Navbar";
@@ -10,6 +11,7 @@ import BlogsSection from "./components/BlogsSection";
 import FaqSection from "./components/FaqSection";
 import Footer from "./components/Footer";
 import BlurText from "./components/BlurText";
+import { SERVICES_DATA } from "./lib/services";
 
 const RECENT_WORK = [
   {
@@ -181,99 +183,6 @@ const BLOWN_AWAY_PROJECTS = [
   },
 ];
 
-interface BentoCardConfig {
-  id: string;
-  figure: string;
-  label: string;
-  description: string;
-  eyebrow: string;
-  bgClass: string;
-  textClass: string;
-  eyebrowClass: string;
-  figureClass: string;
-  descClass: string;
-  startAt: number;
-  orbitOffset: number;
-  orbitRadius: number;
-  fromScale: number;
-  fromRotate: number;
-}
-
-const BENTO_CARDS: BentoCardConfig[] = [
-  {
-    id: "trust-1",
-    eyebrow: "01 · TRACK RECORD",
-    figure: "100+",
-    label: "Websites Delivered",
-    description:
-      "Custom builds, Shopify stores, and digital flagships shipped worldwide.",
-    bgClass: "bg-[#143728]",
-    textClass: "text-white",
-    eyebrowClass: "text-white/60",
-    figureClass: "text-[#D8E66B]",
-    descClass: "text-white/75",
-    startAt: 0.71,
-    orbitOffset: 195,
-    orbitRadius: 270,
-    fromScale: 0.24,
-    fromRotate: -16,
-  },
-  {
-    id: "trust-2",
-    eyebrow: "02 · PARTNERSHIPS",
-    figure: "50+",
-    label: "Global Teams",
-    description:
-      "Ambitious startups and established brands trusting us from spark to launch.",
-    bgClass: "bg-[#DC4A20]",
-    textClass: "text-white",
-    eyebrowClass: "text-white/70",
-    figureClass: "text-white",
-    descClass: "text-white/85",
-    startAt: 0.73,
-    orbitOffset: 305,
-    orbitRadius: 265,
-    fromScale: 0.25,
-    fromRotate: 16,
-  },
-  {
-    id: "trust-3",
-    eyebrow: "03 · RELIABILITY",
-    figure: "98%",
-    label: "Client Retention",
-    description:
-      "Long-term creative and engineering partnerships built on real outcomes.",
-    bgClass: "bg-[#263BBF]",
-    textClass: "text-white",
-    eyebrowClass: "text-white/65",
-    figureClass: "text-[#D8E66B]",
-    descClass: "text-white/80",
-    startAt: 0.75,
-    orbitOffset: 135,
-    orbitRadius: 275,
-    fromScale: 0.24,
-    fromRotate: 14,
-  },
-  {
-    id: "trust-4",
-    eyebrow: "04 · IMPACT",
-    figure: "3.4×",
-    label: "Avg. Conversion Lift",
-    description:
-      "Motion-first UX engineered to turn first-time visitors into loyal buyers.",
-    bgClass: "bg-[#E5E9EE]",
-    textClass: "text-slate-950",
-    eyebrowClass: "text-slate-500",
-    figureClass: "text-[#143728]",
-    descClass: "text-slate-600",
-    startAt: 0.77,
-    orbitOffset: 35,
-    orbitRadius: 280,
-    fromScale: 0.25,
-    fromRotate: -14,
-  },
-];
-
 function clamp(value: number, min: number, max: number) {
   return Math.min(max, Math.max(min, value));
 }
@@ -322,17 +231,6 @@ export default function Home() {
   const aboutTopTextRef = useRef<HTMLDivElement>(null);
   const aboutBottomTextRef = useRef<HTMLDivElement>(null);
   const orangeLayerRef = useRef<HTMLDivElement>(null);
-  const bentoLayerRef = useRef<HTMLDivElement>(null);
-  const bentoStageRef = useRef<HTMLDivElement>(null);
-  const bentoTitleRef = useRef<HTMLDivElement>(null);
-  const bentoCardRefs = useRef<Array<HTMLDivElement | null>>([]);
-  const bentoCtaRef = useRef<HTMLDivElement>(null);
-  const bentoPhysicsRef = useRef<{
-    triggerDrop: () => void;
-    reset: () => void;
-    onPointerDownCard: (idx: number, e: ReactPointerEvent<HTMLDivElement>) => void;
-  } | null>(null);
-  const bentoDroppedRef = useRef(false);
 
   useEffect(() => {
     let rafId = 0;
@@ -382,11 +280,16 @@ export default function Home() {
       const morphT = smootherstep(clamp(sp / 0.85, 0, 1));
       const pinwheelUiOpacity = smootherstep(clamp((sp - 0.42) / 0.36, 0, 1));
 
+      const pinwheelCenterX = mobile ? 0 : Math.min(m.vw * 0.21, 310);
+      const pinwheelCenterY = mobile ? 96 : 18;
+      const pinwheelRadius = mobile ? 98 : 162;
+
       if (pinwheelUiRef.current) {
         pinwheelUiRef.current.style.opacity = String(pinwheelUiOpacity);
       }
       if (pinwheelCenterRef.current) {
         pinwheelCenterRef.current.style.opacity = String(pinwheelUiOpacity);
+        pinwheelCenterRef.current.style.transform = `translate3d(${pinwheelCenterX}px, ${pinwheelCenterY}px, 0)`;
       }
       if (heroLayerRef.current) {
         heroLayerRef.current.style.transform = `translate3d(0, ${-heroExit * 124}vh, 0)`;
@@ -400,14 +303,12 @@ export default function Home() {
         const card = HERO_PINWHEEL_CARDS[idx];
         const spokeDeg = idx * 45;
         const spokeRad = ((spokeDeg - 90) * Math.PI) / 180;
-        const pinwheelRadius = mobile ? 104 : 150;
-        const pinwheelCenterY = mobile ? 46 : 74;
 
         const startX = mobile ? (idx - 1.5) * -14 : card.fanX * m.vw;
         const startY = mobile
           ? -0.16 * m.vh + idx * 3
           : card.fanY * m.vh;
-        const endX = Math.cos(spokeRad) * pinwheelRadius;
+        const endX = Math.cos(spokeRad) * pinwheelRadius + pinwheelCenterX;
         const endY = Math.sin(spokeRad) * pinwheelRadius + pinwheelCenterY;
 
         const tx = startX + (endX - startX) * morphT;
@@ -423,26 +324,20 @@ export default function Home() {
         el.style.opacity = String(opacity);
       }
 
-      const inRatio = smootherstep(clamp(ap / 0.19, 0, 1));
-      const exitRatio = smootherstep(clamp((ap - 0.28) / 0.17, 0, 1));
+      const inRatio = smootherstep(clamp(ap / 0.28, 0, 1));
+      const exitRatio = smootherstep(clamp((ap - 0.42) / 0.22, 0, 1));
       const logoTravel = inRatio * (1 - exitRatio);
 
-      const contentIn = smootherstep(clamp((ap - 0.09) / 0.11, 0, 1));
-      const contentOut = 1 - smootherstep(clamp((ap - 0.28) / 0.12, 0, 1));
+      const contentIn = smootherstep(clamp((ap - 0.14) / 0.16, 0, 1));
+      const contentOut = 1 - smootherstep(clamp((ap - 0.42) / 0.18, 0, 1));
       const aboutContentOpacity = contentIn * contentOut;
       const aboutContentOffsetY = 28 * (1 - contentIn) - 24 * exitRatio;
 
-      const orangeSlideIn = smootherstep(clamp((ap - 0.3) / 0.15, 0, 1));
-      const projectTrackShift = smootherstep(clamp((ap - 0.45) / 0.15, 0, 1));
-      const orangeFadeOut = 1 - smootherstep(clamp((ap - 0.6) / 0.07, 0, 1));
+      const orangeSlideIn = smootherstep(clamp((ap - 0.46) / 0.24, 0, 1));
+      const projectTrackShift = smootherstep(clamp((ap - 0.7) / 0.3, 0, 1));
 
-      const bentoTitleIn = smootherstep(clamp((ap - 0.64) / 0.09, 0, 1));
-      const bentoCardsActive = smootherstep(clamp((ap - 0.72) / 0.14, 0, 1));
-      const bentoTitleOpacity = bentoTitleIn * (1 - bentoCardsActive * 0.72);
-      const bentoCtaOpacity = smootherstep(clamp((ap - 0.86) / 0.09, 0, 1));
-
-      const nextFlight = ap > 0.005 && ap < 0.45;
-      const nextWhite = sp >= 0.42 && (ap < 0.41 || ap >= 0.63);
+      const nextFlight = ap > 0.005 && ap < 0.65;
+      const nextWhite = sp >= 0.42 && ap < 0.58;
       if (nextFlight !== lastFlight) {
         lastFlight = nextFlight;
         setLogoInFlight(nextFlight);
@@ -455,8 +350,8 @@ export default function Home() {
       const targetLogoWidth = Math.min(m.vw * 0.72, 460);
       const startScale = clamp(m.navW / Math.max(1, targetLogoWidth), 0.15, 1);
 
-      const punchT = clamp((ap - 0.15) / 0.06, 0, 1);
-      const punchActive = ap >= 0.15 && ap <= 0.22 ? 1 : 0;
+      const punchT = clamp((ap - 0.22) / 0.09, 0, 1);
+      const punchActive = ap >= 0.22 && ap <= 0.33 ? 1 : 0;
       const punchScaleBoost =
         punchActive * Math.sin(punchT * Math.PI * 2) * (1 - punchT) * 0.16;
 
@@ -465,7 +360,7 @@ export default function Home() {
       const impactShakeY =
         punchActive * Math.cos(punchT * Math.PI * 4) * (1 - punchT) * 4;
 
-      const crackSpread = easeOutCubic(clamp((ap - 0.16) / 0.05, 0, 1));
+      const crackSpread = easeOutCubic(clamp((ap - 0.24) / 0.08, 0, 1));
       const crackOpacity = crackSpread * contentOut;
 
       const flightScale =
@@ -474,7 +369,7 @@ export default function Home() {
       const flightDy = (m.navY - m.vh / 2) * (1 - logoTravel);
 
       const logoOrangeProgress = clamp((logoTravel - 0.72) / 0.28, 0, 1);
-      const logoWhiteProgress = clamp((ap - 0.37) / 0.07, 0, 1);
+      const logoWhiteProgress = clamp((ap - 0.55) / 0.1, 0, 1);
 
       if (logoFlightRef.current) {
         logoFlightRef.current.style.width = `${targetLogoWidth}px`;
@@ -519,33 +414,12 @@ export default function Home() {
       }
       if (orangeLayerRef.current) {
         orangeLayerRef.current.style.transform = `translate3d(${(1 - orangeSlideIn) * 100}%, 0, 0)`;
-        orangeLayerRef.current.style.opacity = String(orangeFadeOut);
+        orangeLayerRef.current.style.opacity = "1";
         orangeLayerRef.current.style.pointerEvents =
-          orangeSlideIn > 0.75 && orangeFadeOut > 0.35 ? "auto" : "none";
+          orangeSlideIn > 0.75 ? "auto" : "none";
       }
       if (horizontalTrackRef.current) {
         horizontalTrackRef.current.style.transform = `translate3d(${-projectTrackShift * m.maxTrackShift}px, 0, 0)`;
-      }
-      if (bentoLayerRef.current) {
-        bentoLayerRef.current.style.opacity = ap > 0.62 ? "1" : "0";
-        bentoLayerRef.current.style.pointerEvents =
-          ap >= 0.68 ? "auto" : "none";
-      }
-      if (bentoTitleRef.current) {
-        bentoTitleRef.current.style.opacity = String(bentoTitleOpacity);
-        bentoTitleRef.current.style.transform = `scale(${0.92 + bentoTitleIn * 0.08})`;
-      }
-      if (bentoCtaRef.current) {
-        bentoCtaRef.current.style.opacity = String(bentoCtaOpacity);
-        bentoCtaRef.current.style.transform = `translate3d(0, ${(1 - bentoCtaOpacity) * 16}px, 0)`;
-      }
-
-      if (ap >= 0.68 && !bentoDroppedRef.current) {
-        bentoDroppedRef.current = true;
-        bentoPhysicsRef.current?.triggerDrop();
-      } else if (ap < 0.56 && bentoDroppedRef.current) {
-        bentoDroppedRef.current = false;
-        bentoPhysicsRef.current?.reset();
       }
     };
 
@@ -622,355 +496,6 @@ export default function Home() {
     };
   }, []);
 
-  // 2D Gravity + Pointer Drag/Push Physics for the 4 Trust Bento Cards
-  useEffect(() => {
-    interface CardBody {
-      x: number;
-      y: number;
-      vx: number;
-      vy: number;
-      rot: number;
-      vRot: number;
-      w: number;
-      h: number;
-      z: number;
-    }
-
-    const bodies: CardBody[] = BENTO_CARDS.map(() => ({
-      x: 0,
-      y: -500,
-      vx: 0,
-      vy: 0,
-      rot: 0,
-      vRot: 0,
-      w: 240,
-      h: 170,
-      z: 10,
-    }));
-
-    let stageW = 1200;
-    let stageH = 720;
-    let active = false;
-    let physicsRaf = 0;
-    let lastTime = 0;
-    let topZ = 20;
-
-    const drag = {
-      idx: -1,
-      pointerId: -1,
-      offsetX: 0,
-      offsetY: 0,
-      targetX: 0,
-      targetY: 0,
-      lastX: 0,
-      lastY: 0,
-      lastMoveTime: 0,
-      vx: 0,
-      vy: 0,
-    };
-
-    const measureStage = () => {
-      const stage = bentoStageRef.current;
-      if (stage) {
-        stageW = stage.clientWidth || window.innerWidth || 1200;
-        stageH = stage.clientHeight || window.innerHeight || 720;
-      }
-      for (let i = 0; i < BENTO_CARDS.length; i++) {
-        const el = bentoCardRefs.current[i];
-        if (!el) continue;
-        bodies[i].w = el.offsetWidth || 240;
-        bodies[i].h = el.offsetHeight || 170;
-      }
-    };
-
-    const applyCardDOM = (i: number, visible: boolean) => {
-      const el = bentoCardRefs.current[i];
-      if (!el) return;
-      const b = bodies[i];
-      el.style.transform = `translate3d(${b.x}px, ${b.y}px, 0) rotate(${b.rot}deg)`;
-      el.style.opacity = visible ? "1" : "0";
-      el.style.zIndex = String(b.z);
-    };
-
-    const startLoop = () => {
-      if (physicsRaf || !active) return;
-      lastTime = 0;
-      physicsRaf = window.requestAnimationFrame(step);
-    };
-
-    const step = (now: number) => {
-      if (!active) {
-        physicsRaf = 0;
-        return;
-      }
-      const dt = lastTime ? Math.min(0.032, (now - lastTime) / 1000) : 1 / 60;
-      lastTime = now;
-
-      const GRAVITY = 2150;
-      const RESTITUTION = 0.34;
-      const FLOOR_FRICTION = 0.86;
-      const AIR_DRAG = Math.pow(0.994, dt * 60);
-      const FLOOR_Y = stageH - 18;
-      const PAD_X = 12;
-
-      let moving = drag.idx !== -1;
-
-      for (let i = 0; i < bodies.length; i++) {
-        const b = bodies[i];
-        if (drag.idx === i) {
-          const prevX = b.x;
-          const prevY = b.y;
-          b.x = clamp(drag.targetX, PAD_X, Math.max(PAD_X, stageW - PAD_X - b.w));
-          b.y = clamp(drag.targetY, -b.h * 0.4, FLOOR_Y - b.h);
-          b.vx = (b.x - prevX) / Math.max(dt, 0.008);
-          b.vy = (b.y - prevY) / Math.max(dt, 0.008);
-          const targetTilt = clamp(b.vx * 0.012, -14, 14);
-          b.rot += (targetTilt - b.rot) * Math.min(1, dt * 16);
-          b.vRot = 0;
-          continue;
-        }
-
-        b.vy += GRAVITY * dt;
-        b.vx *= AIR_DRAG;
-        b.vy *= AIR_DRAG;
-        b.x += b.vx * dt;
-        b.y += b.vy * dt;
-        b.rot += b.vRot * dt;
-        b.vRot *= Math.pow(0.92, dt * 60);
-
-        if (b.x < PAD_X) {
-          b.x = PAD_X;
-          b.vx = Math.abs(b.vx) * 0.45;
-          b.vRot *= -0.5;
-        } else if (b.x + b.w > stageW - PAD_X) {
-          b.x = Math.max(PAD_X, stageW - PAD_X - b.w);
-          b.vx = -Math.abs(b.vx) * 0.45;
-          b.vRot *= -0.5;
-        }
-
-        if (b.y + b.h >= FLOOR_Y) {
-          b.y = FLOOR_Y - b.h;
-          if (Math.abs(b.vy) > 55) {
-            b.vy = -b.vy * RESTITUTION;
-            b.vRot += (b.vx * 0.035 - b.vRot) * 0.4;
-          } else {
-            b.vy = 0;
-          }
-          b.vx *= FLOOR_FRICTION;
-          if (Math.abs(b.vx) < 4) b.vx = 0;
-          const restRot = i % 2 === 0 ? -2.2 : 2.2;
-          b.rot += (restRot - b.rot) * Math.min(1, dt * 9);
-        }
-
-        if (
-          Math.abs(b.vx) > 2 ||
-          Math.abs(b.vy) > 2 ||
-          b.y + b.h < FLOOR_Y - 1 ||
-          Math.abs(b.vRot) > 0.5
-        ) {
-          moving = true;
-        }
-      }
-
-      // Card-to-card push & collision response
-      for (let i = 0; i < bodies.length; i++) {
-        for (let j = i + 1; j < bodies.length; j++) {
-          const a = bodies[i];
-          const b = bodies[j];
-          const overlapX = Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x) - 6;
-          const overlapY = Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y) - 6;
-          if (overlapX <= 0 || overlapY <= 0) continue;
-
-          moving = true;
-          const aDragged = drag.idx === i;
-          const bDragged = drag.idx === j;
-
-          if (overlapX < overlapY) {
-            const dir = a.x + a.w / 2 < b.x + b.w / 2 ? -1 : 1;
-            if (aDragged) {
-              b.x -= dir * overlapX;
-              b.vx = a.vx * 0.72 - dir * 60;
-              b.vy = Math.min(b.vy, a.vy * 0.4 - 40);
-            } else if (bDragged) {
-              a.x += dir * overlapX;
-              a.vx = b.vx * 0.72 + dir * 60;
-              a.vy = Math.min(a.vy, b.vy * 0.4 - 40);
-            } else {
-              a.x += dir * overlapX * 0.5;
-              b.x -= dir * overlapX * 0.5;
-              const relVx = a.vx - b.vx;
-              const impulse = relVx * 0.65;
-              a.vx -= impulse;
-              b.vx += impulse;
-            }
-          } else {
-            const dir = a.y + a.h / 2 < b.y + b.h / 2 ? -1 : 1;
-            if (aDragged) {
-              b.y -= dir * overlapY;
-              b.vy = a.vy * 0.72 - dir * 50;
-              b.vx += (a.vx - b.vx) * 0.45;
-            } else if (bDragged) {
-              a.y += dir * overlapY;
-              a.vy = b.vy * 0.72 + dir * 50;
-              a.vx += (b.vx - a.vx) * 0.45;
-            } else {
-              a.y += dir * overlapY * 0.5;
-              b.y -= dir * overlapY * 0.5;
-              const relVy = a.vy - b.vy;
-              const impulse = relVy * 0.55;
-              a.vy -= impulse;
-              b.vy += impulse;
-            }
-          }
-
-          a.x = clamp(a.x, PAD_X, Math.max(PAD_X, stageW - PAD_X - a.w));
-          b.x = clamp(b.x, PAD_X, Math.max(PAD_X, stageW - PAD_X - b.w));
-          a.y = Math.min(a.y, FLOOR_Y - a.h);
-          b.y = Math.min(b.y, FLOOR_Y - b.h);
-        }
-      }
-
-      for (let i = 0; i < bodies.length; i++) {
-        applyCardDOM(i, true);
-      }
-
-      if (moving) {
-        physicsRaf = window.requestAnimationFrame(step);
-      } else {
-        physicsRaf = 0;
-      }
-    };
-
-    const triggerDrop = () => {
-      measureStage();
-      active = true;
-      const isCompact = stageW < 768;
-
-      for (let i = 0; i < bodies.length; i++) {
-        const b = bodies[i];
-        let startX: number;
-        if (isCompact) {
-          const col = i % 2;
-          const colCenter = col === 0 ? stageW * 0.27 : stageW * 0.73;
-          startX = clamp(colCenter - b.w / 2, 12, Math.max(12, stageW - 12 - b.w));
-        } else {
-          const slotCenter = ((i + 0.5) / bodies.length) * stageW;
-          startX = clamp(slotCenter - b.w / 2, 16, Math.max(16, stageW - 16 - b.w));
-        }
-
-        b.x = startX;
-        b.y = -b.h - 40 - i * 115;
-        b.vx = (i % 2 === 0 ? 1 : -1) * (24 + i * 10);
-        b.vy = 140 + i * 35;
-        b.rot = (i % 2 === 0 ? -1 : 1) * (5 + i * 1.5);
-        b.vRot = (i % 2 === 0 ? 1 : -1) * 18;
-        b.z = 10 + i;
-        applyCardDOM(i, true);
-      }
-
-      if (physicsRaf) {
-        window.cancelAnimationFrame(physicsRaf);
-        physicsRaf = 0;
-      }
-      startLoop();
-    };
-
-    const reset = () => {
-      active = false;
-      drag.idx = -1;
-      drag.pointerId = -1;
-      if (physicsRaf) {
-        window.cancelAnimationFrame(physicsRaf);
-        physicsRaf = 0;
-      }
-      for (let i = 0; i < bodies.length; i++) {
-        bodies[i].y = -500;
-        applyCardDOM(i, false);
-      }
-    };
-
-    const onPointerDownCard = (idx: number, e: ReactPointerEvent<HTMLDivElement>) => {
-      if (!active) return;
-      const stage = bentoStageRef.current;
-      if (!stage) return;
-      e.preventDefault();
-      e.stopPropagation();
-
-      const rect = stage.getBoundingClientRect();
-      const px = e.clientX - rect.left;
-      const py = e.clientY - rect.top;
-      const b = bodies[idx];
-
-      drag.idx = idx;
-      drag.pointerId = e.pointerId;
-      drag.offsetX = px - b.x;
-      drag.offsetY = py - b.y;
-      drag.targetX = b.x;
-      drag.targetY = b.y;
-      drag.lastX = px;
-      drag.lastY = py;
-      drag.lastMoveTime = performance.now();
-      drag.vx = 0;
-      drag.vy = 0;
-      b.z = ++topZ;
-      applyCardDOM(idx, true);
-      startLoop();
-    };
-
-    const onPointerMove = (e: PointerEvent) => {
-      if (drag.idx === -1 || e.pointerId !== drag.pointerId) return;
-      const stage = bentoStageRef.current;
-      if (!stage) return;
-      const rect = stage.getBoundingClientRect();
-      const px = e.clientX - rect.left;
-      const py = e.clientY - rect.top;
-      const now = performance.now();
-      const dt = Math.max(0.008, (now - drag.lastMoveTime) / 1000);
-
-      drag.vx = clamp((px - drag.lastX) / dt, -1800, 1800);
-      drag.vy = clamp((py - drag.lastY) / dt, -1800, 1800);
-      drag.lastX = px;
-      drag.lastY = py;
-      drag.lastMoveTime = now;
-      drag.targetX = px - drag.offsetX;
-      drag.targetY = py - drag.offsetY;
-      startLoop();
-    };
-
-    const releaseCard = (e: PointerEvent) => {
-      if (drag.idx === -1 || e.pointerId !== drag.pointerId) return;
-      const b = bodies[drag.idx];
-      const stale = performance.now() - drag.lastMoveTime > 90;
-      b.vx = stale ? 0 : drag.vx * 0.85;
-      b.vy = stale ? 0 : drag.vy * 0.85;
-      b.vRot = clamp(b.vx * 0.04, -45, 45);
-      drag.idx = -1;
-      drag.pointerId = -1;
-      startLoop();
-    };
-
-    const onStageResize = () => {
-      if (!active) return;
-      measureStage();
-      startLoop();
-    };
-
-    bentoPhysicsRef.current = { triggerDrop, reset, onPointerDownCard };
-    window.addEventListener("pointermove", onPointerMove);
-    window.addEventListener("pointerup", releaseCard);
-    window.addEventListener("pointercancel", releaseCard);
-    window.addEventListener("resize", onStageResize, { passive: true });
-
-    return () => {
-      bentoPhysicsRef.current = null;
-      if (physicsRaf) window.cancelAnimationFrame(physicsRaf);
-      window.removeEventListener("pointermove", onPointerMove);
-      window.removeEventListener("pointerup", releaseCard);
-      window.removeEventListener("pointercancel", releaseCard);
-      window.removeEventListener("resize", onStageResize);
-    };
-  }, []);
-
   const cycleWork = () => {
     setActiveCard((prev) => (prev + 1) % RECENT_WORK.length);
   };
@@ -999,12 +524,12 @@ export default function Home() {
           <div
             ref={pinwheelUiRef}
             style={{ opacity: 0 }}
-            className="pointer-events-none absolute inset-0 z-30 flex flex-col items-center justify-between px-4 pt-14 pb-8 will-change-opacity sm:px-8 sm:pt-16 lg:px-14"
+            className="pointer-events-none absolute inset-0 z-30 flex flex-col items-center justify-start px-5 pt-24 pb-8 will-change-opacity sm:px-8 sm:pt-28 lg:justify-center lg:px-14 lg:pt-20"
           >
-            {/* Top Heading */}
-            <div className="relative flex w-full max-w-[1360px] items-start justify-center">
-              <div className="mx-auto text-center">
-                <h2 className="text-[clamp(1.75rem,3.6vw,2.85rem)] leading-[0.95] font-semibold tracking-[-0.04em] text-[#163828] uppercase">
+            {/* Left-Aligned Heading & Subheading on Desktop, Centered Top on Mobile */}
+            <div className="mx-auto flex w-full max-w-[1360px] flex-col items-center text-center lg:items-start lg:text-left">
+              <div className="max-w-xl lg:max-w-[46%]">
+                <h2 className="text-[clamp(1.95rem,4.3vw,3.65rem)] leading-[0.94] font-semibold tracking-[-0.04em] text-[#163828] uppercase">
                   <BlurText
                     as="span"
                     text="DESIGN THAT"
@@ -1017,7 +542,7 @@ export default function Home() {
                     stepDuration={0.35}
                     blur={8}
                     distance={30}
-                    className="justify-center"
+                    className="justify-center lg:justify-start"
                   />
                   <BlurText
                     as="span"
@@ -1031,27 +556,25 @@ export default function Home() {
                     stepDuration={0.35}
                     blur={8}
                     distance={30}
-                    className="justify-center"
+                    className="justify-center lg:justify-start"
                   />
                 </h2>
+                <p className="mt-4 max-w-md text-sm leading-relaxed text-slate-600 sm:text-base lg:mx-0">
+                  High-craft websites, interactive motion, and brand systems
+                  engineered to turn first-time attention into measurable
+                  growth.
+                </p>
               </div>
             </div>
-
-            <div className="h-4" aria-hidden="true" />
           </div>
 
           {/* Center Badge pinned to exact center of the 8-card circle formation */}
           <div
             ref={pinwheelCenterRef}
             style={{ opacity: 0 }}
-            className="pointer-events-none absolute inset-0 z-30 flex items-center justify-center will-change-opacity"
+            className="pointer-events-none absolute inset-0 z-30 flex items-center justify-center will-change-[transform,opacity]"
           >
-            <div
-              style={{
-                transform: `translate3d(0, ${isMobile ? 38 : 62}px, 0)`,
-              }}
-              className="relative flex h-28 w-28 items-center justify-center sm:h-32 sm:w-32"
-            >
+            <div className="relative flex h-28 w-28 items-center justify-center sm:h-32 sm:w-32">
               <div className="flex flex-col items-center justify-center text-center">
                 <span className="text-base leading-none font-semibold tracking-tight text-[#163828] uppercase sm:text-xl">
                   100+
@@ -1410,9 +933,10 @@ export default function Home() {
             ref={logoDarkRef}
             src="/DNC%20logo.svg"
             alt=""
-            fill
+            width={255}
+            height={76}
             unoptimized
-            className="object-contain brightness-0"
+            className="h-auto w-full object-contain brightness-0"
           />
           <div
             ref={logoOrangeRef}
@@ -1449,11 +973,11 @@ export default function Home() {
         </div>
       </div>
 
-      {/* Below-Video Stage: About Logo Showcase -> Orange Projects -> White Bento Grid */}
+      {/* Below-Video Stage: About Logo Showcase -> Orange Projects Carousel */}
       <section
         ref={aboutRef}
         id="about"
-        className="relative mt-[15px] mb-[15px] h-[760vh] w-full overflow-x-clip bg-white text-slate-950"
+        className="relative mt-[15px] mb-[15px] h-[460vh] w-full overflow-x-clip bg-white text-slate-950"
       >
         <div className="sticky top-0 h-screen w-full overflow-hidden">
           {/* Layer 1: White About Section (Shakes slightly & cracks from center on logo punch) */}
@@ -1915,127 +1439,86 @@ export default function Home() {
               </div>
             </div>
           </div>
+        </div>
+      </section>
 
-          {/* Layer 3: White Bento Grid Section ("OVER 100 WEBSITES FLASHED" -> Cards fly in & assemble) */}
-          <div
-            ref={bentoLayerRef}
-            style={{
-              opacity: 0,
-              pointerEvents: "none",
-            }}
-            className="absolute inset-0 z-30 flex flex-col items-center justify-center overflow-hidden bg-transparent px-4 pt-20 pb-6 sm:px-6 lg:px-10 lg:pt-24 lg:pb-8"
+      {/* Services Ticker Strip (Right -> Left) + Studio In Numbers Section */}
+      <section className="relative z-20 mt-[15px] mb-[15px] w-full overflow-hidden">
+        {/* Moving Services Strip (Right to Left) */}
+        <div className="w-full overflow-hidden bg-[#141619] py-4 sm:py-5">
+          <motion.div
+            animate={{ x: ["0%", "-50%"] }}
+            transition={{ duration: 24, repeat: Infinity, ease: "linear" }}
+            className="flex w-max shrink-0 items-center"
           >
-            {/* Centered Display Text Behind Bento Cards */}
-            <div
-              ref={bentoTitleRef}
-              style={{ opacity: 0 }}
-              className="pointer-events-none absolute inset-0 z-0 flex items-center justify-center px-6 text-center will-change-[transform,opacity]"
-            >
-              <h2 className="text-[clamp(2.5rem,7.2vw,6.5rem)] leading-[0.9] font-semibold tracking-[-0.045em] text-slate-950 uppercase">
-                <BlurText
-                  as="span"
-                  text="100+ STORIES"
-                  effect="blur"
-                  animateBy="words"
-                  direction="top"
-                  staggerFrom="start"
-                  trigger="view"
-                  delay={140}
-                  stepDuration={0.35}
-                  blur={10}
-                  distance={45}
-                  className="justify-center"
-                />
-                <BlurText
-                  as="span"
-                  text="CRAFTED WITH"
-                  effect="blur"
-                  animateBy="words"
-                  direction="top"
-                  staggerFrom="start"
-                  trigger="view"
-                  delay={180}
-                  stepDuration={0.35}
-                  blur={10}
-                  distance={45}
-                  className="justify-center"
-                />
-                <BlurText
-                  as="span"
-                  text="SOUL"
-                  effect="blur"
-                  animateBy="words"
-                  direction="top"
-                  staggerFrom="start"
-                  trigger="view"
-                  delay={220}
-                  stepDuration={0.35}
-                  blur={10}
-                  distance={45}
-                  className="justify-center"
-                />
-              </h2>
+            {[...SERVICES_DATA, ...SERVICES_DATA, ...SERVICES_DATA, ...SERVICES_DATA].map(
+              (service, idx) => (
+                <div
+                  key={`${service.slug}-${idx}`}
+                  className="flex shrink-0 items-center"
+                >
+                  <Link
+                    href={`/services/${service.slug}`}
+                    className="px-6 text-[clamp(1.6rem,3.4vw,2.85rem)] font-bold tracking-[-0.03em] text-white uppercase transition-colors hover:text-[#D8E66B] sm:px-8"
+                  >
+                    {service.title}
+                  </Link>
+                  <svg
+                    aria-hidden="true"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="#DC4A20"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    className="h-5 w-5 shrink-0 sm:h-6 sm:w-6"
+                  >
+                    <path d="M12 2L14.5 9.5L22 12L14.5 14.5L12 22L9.5 14.5L2 12L9.5 9.5L12 2Z" />
+                  </svg>
+                </div>
+              ),
+            )}
+          </motion.div>
+        </div>
+
+        {/* In Numbers Band */}
+        <div className="w-full bg-[#C93B19] px-5 py-14 text-white sm:px-8 sm:py-20 lg:px-14">
+          <div className="mx-auto w-full max-w-[1360px]">
+            <div className="inline-flex items-center gap-2 text-[11px] font-semibold tracking-[0.14em] text-white/95 uppercase">
+              <span className="h-1.5 w-1.5 rounded-full bg-white" />
+              <span>IN NUMBERS</span>
             </div>
 
-            {/* Gravity Physics Stage for 4 Draggable Trust Bento Cards */}
-            <div
-              ref={bentoStageRef}
-              className="absolute inset-0 z-10 overflow-hidden"
-            >
-              {BENTO_CARDS.map((card, idx) => (
+            <div className="mt-10 grid grid-cols-1 gap-10 sm:mt-12 sm:grid-cols-3 sm:gap-8 lg:gap-12">
+              {[
+                {
+                  figure: "100+",
+                  caption:
+                    "Websites, Shopify flagships & digital products shipped worldwide",
+                },
+                {
+                  figure: "50+",
+                  caption:
+                    "Ambitious startups & global brands partnered from spark to launch",
+                },
+                {
+                  figure: "1",
+                  caption:
+                    "Very curly studio mascot keeping a close eye on every pixel",
+                },
+              ].map((stat) => (
                 <div
-                  key={card.id}
-                  ref={(el) => {
-                    bentoCardRefs.current[idx] = el;
-                  }}
-                  onPointerDown={(e) =>
-                    bentoPhysicsRef.current?.onPointerDownCard(idx, e)
-                  }
-                  style={{ opacity: 0, touchAction: "none" }}
-                  className={`group absolute top-0 left-0 flex min-h-[145px] w-[166px] cursor-grab flex-col justify-between overflow-hidden rounded-2xl p-4 select-none will-change-[transform,opacity] active:cursor-grabbing sm:min-h-[195px] sm:w-[250px] sm:rounded-3xl sm:p-6 lg:w-[285px] lg:p-7 ${card.bgClass} ${card.textClass}`}
+                  key={stat.figure}
+                  className="border-t border-white/25 pt-6 sm:pt-8"
                 >
-                  <span
-                    className={`text-[9px] font-semibold tracking-[0.12em] uppercase sm:text-[10px] ${card.eyebrowClass}`}
-                  >
-                    {card.eyebrow}
-                  </span>
-
-                  <div className="mt-4 sm:mt-6">
-                    <p
-                      className={`text-[clamp(1.85rem,3.6vw,3.15rem)] leading-none font-semibold tracking-[-0.04em] ${card.figureClass}`}
-                    >
-                      {card.figure}
-                    </p>
-                    <h3 className="mt-1.5 text-sm font-semibold tracking-tight sm:mt-2 sm:text-base lg:text-lg">
-                      {card.label}
-                    </h3>
-                    <p
-                      className={`mt-1 max-w-xs text-[11px] leading-relaxed sm:text-xs ${card.descClass}`}
-                    >
-                      {card.description}
-                    </p>
-                  </div>
+                  <p className="text-[clamp(3rem,5.4vw,4.75rem)] leading-none font-bold tracking-[-0.04em] text-white">
+                    {stat.figure}
+                  </p>
+                  <p className="mt-4 max-w-[260px] text-xs leading-relaxed font-medium text-white/90 sm:text-sm">
+                    {stat.caption}
+                  </p>
                 </div>
               ))}
-            </div>
-
-            {/* Top-Right CTA */}
-            <div
-              ref={bentoCtaRef}
-              style={{ opacity: 0 }}
-              className="absolute top-24 right-5 z-20 will-change-[transform,opacity] sm:right-8 lg:top-28 lg:right-12"
-            >
-              <Link
-                href="/work"
-                className="inline-flex items-center gap-2.5 rounded-full bg-[#141619] px-5 py-2.5 text-xs font-semibold tracking-tight text-white shadow-md transition hover:bg-black"
-              >
-                <span>Explore the archive</span>
-                <HugeiconsIcon
-                  icon={ArrowRight02Icon}
-                  size={14}
-                  strokeWidth={2}
-                />
-              </Link>
             </div>
           </div>
         </div>
