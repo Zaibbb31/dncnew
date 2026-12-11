@@ -59,9 +59,16 @@ const TESTIMONIALS = [
 export default function ContactPage() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
+  const [countryCode, setCountryCode] = useState("+91");
   const [phone, setPhone] = useState("");
   const [notes, setNotes] = useState("");
+<<<<<<< HEAD
   const [service, setService] = useState("");
+=======
+  const [honeypot, setHoneypot] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState("");
+>>>>>>> 89c305e (created the admin panel leads project and blogs with crud operation)
   const [submitted, setSubmitted] = useState(false);
   const [activeTestimonial, setActiveTestimonial] = useState(0);
 
@@ -140,8 +147,17 @@ export default function ContactPage() {
                     type="button"
                     onClick={() => {
                       setSubmitted(false);
+<<<<<<< HEAD
                       setService("");
                       setNotes("");
+=======
+                      setSubmitError("");
+                      setName("");
+                      setEmail("");
+                      setPhone("");
+                      setNotes("");
+                      setStep(1);
+>>>>>>> 89c305e (created the admin panel leads project and blogs with crud operation)
                     }}
                     className="mt-6 inline-flex cursor-pointer items-center gap-2 rounded-md border border-slate-300 bg-white px-4 py-2 text-xs font-semibold tracking-[0.06em] text-slate-950 uppercase transition hover:border-slate-950"
                   >
@@ -226,6 +242,7 @@ export default function ContactPage() {
                       />
                     </div>
 
+<<<<<<< HEAD
                     <button
                       type="submit"
                       className="!mt-5 inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-[#DC4A20] px-5 py-4 text-sm font-semibold tracking-[0.06em] text-white uppercase transition hover:bg-[#E03B00]"
@@ -235,10 +252,107 @@ export default function ContactPage() {
                         icon={ArrowRight02Icon}
                         size={16}
                         strokeWidth={2}
+=======
+                  {step === 2 && (
+                    <form
+                      className="space-y-3"
+                      onSubmit={async (e) => {
+                        e.preventDefault();
+                        if (submitting) return;
+                        setSubmitting(true);
+                        setSubmitError("");
+                        try {
+                          const res = await fetch("/api/contact", {
+                            method: "POST",
+                            headers: { "Content-Type": "application/json" },
+                            body: JSON.stringify({
+                              name,
+                              email,
+                              countryCode,
+                              phone,
+                              notes,
+                              topics: selectedTopics,
+                              source: "contact-page",
+                              website_hp: honeypot,
+                            }),
+                          });
+                          const data = await res.json();
+                          if (!res.ok) {
+                            throw new Error(data.error || "Failed to send inquiry.");
+                          }
+                          setSubmitted(true);
+                        } catch (err) {
+                          setSubmitError(
+                            err instanceof Error
+                              ? err.message
+                              : "Something went wrong. Please try again."
+                          );
+                        } finally {
+                          setSubmitting(false);
+                        }
+                      }}
+                    >
+                      <input
+                        type="text"
+                        tabIndex={-1}
+                        autoComplete="off"
+                        value={honeypot}
+                        onChange={(e) => setHoneypot(e.target.value)}
+                        aria-hidden="true"
+                        className="hidden"
+                      />
+                      <input
+                        type="text"
+                        required
+                        value={name}
+                        onChange={(e) => setName(e.target.value)}
+                        placeholder="Your name"
+                        className="w-full rounded-lg border border-slate-200 bg-white px-4 py-3.5 text-sm text-slate-950 placeholder:text-slate-400 focus:border-[#DC4A20] focus:outline-none"
+                      />
+                      <input
+                        type="email"
+                        required
+                        value={email}
+                        onChange={(e) => setEmail(e.target.value)}
+                        placeholder="Work email"
+                        className="w-full rounded-lg border border-slate-200 bg-white px-4 py-3.5 text-sm text-slate-950 placeholder:text-slate-400 focus:border-[#DC4A20] focus:outline-none"
+                      />
+                      <div className="flex gap-2">
+                        <select
+                          aria-label="Country dial code"
+                          value={countryCode}
+                          onChange={(e) => setCountryCode(e.target.value)}
+                          className="w-24 shrink-0 rounded-lg border border-slate-200 bg-[#F9F8F6] px-2.5 py-3.5 text-sm font-medium text-slate-800 focus:border-[#DC4A20] focus:outline-none"
+                        >
+                          <option value="+91">+91</option>
+                          <option value="+1">+1</option>
+                          <option value="+44">+44</option>
+                          <option value="+971">+971</option>
+                          <option value="+61">+61</option>
+                          <option value="+65">+65</option>
+                          <option value="+49">+49</option>
+                        </select>
+                        <input
+                          type="tel"
+                          required
+                          value={phone}
+                          onChange={(e) => setPhone(e.target.value)}
+                          placeholder="Phone number"
+                          className="w-full rounded-lg border border-slate-200 bg-white px-4 py-3.5 text-sm text-slate-950 placeholder:text-slate-400 focus:border-[#DC4A20] focus:outline-none"
+                        />
+                      </div>
+                      <textarea
+                        rows={3}
+                        value={notes}
+                        onChange={(e) => setNotes(e.target.value)}
+                        placeholder="Tell us the story you want to build..."
+                        className="w-full rounded-lg border border-slate-200 bg-white px-4 py-3.5 text-sm text-slate-950 placeholder:text-slate-400 focus:border-[#DC4A20] focus:outline-none"
+>>>>>>> 89c305e (created the admin panel leads project and blogs with crud operation)
                       />
                     </button>
                   </form>
 
+<<<<<<< HEAD
                   <a
                     href="https://wa.me/"
                     target="_blank"
@@ -255,6 +369,43 @@ export default function ContactPage() {
                     </svg>
                     <span>Message on WhatsApp</span>
                   </a>
+=======
+                      {submitError && (
+                        <p className="rounded-lg border border-red-200 bg-red-50 px-3.5 py-2 text-xs font-medium text-red-700">
+                          {submitError}
+                        </p>
+                      )}
+
+                      <div className="flex items-center justify-between pt-3">
+                        <button
+                          type="button"
+                          onClick={() => setStep(1)}
+                          disabled={submitting}
+                          className="inline-flex cursor-pointer items-center gap-2 text-xs font-semibold tracking-[0.06em] text-slate-500 uppercase transition hover:text-slate-950 disabled:opacity-50"
+                        >
+                          <HugeiconsIcon
+                            icon={ArrowLeft02Icon}
+                            size={14}
+                            strokeWidth={2}
+                          />
+                          <span>Back</span>
+                        </button>
+                        <button
+                          type="submit"
+                          disabled={submitting}
+                          className="inline-flex cursor-pointer items-center gap-2 rounded-lg bg-[#DC4A20] px-5 py-2.5 text-xs font-semibold tracking-[0.06em] text-white uppercase transition hover:bg-[#E03B00] disabled:opacity-60"
+                        >
+                          <span>{submitting ? "Sending..." : "Send inquiry"}</span>
+                          <HugeiconsIcon
+                            icon={ArrowRight02Icon}
+                            size={15}
+                            strokeWidth={2}
+                          />
+                        </button>
+                      </div>
+                    </form>
+                  )}
+>>>>>>> 89c305e (created the admin panel leads project and blogs with crud operation)
                 </div>
               )}
             </div>

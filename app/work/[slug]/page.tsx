@@ -8,7 +8,8 @@ import Navbar from "../../components/Navbar";
 import BlurText from "../../components/BlurText";
 import FaqSection from "../../components/FaqSection";
 import Footer from "../../components/Footer";
-import { PROJECTS_DATA, getProjectBySlug } from "../../lib/projects";
+import { PROJECTS_DATA } from "../../lib/projects";
+import { fetchProjectBySlug } from "../../lib/projects-service";
 
 export function generateStaticParams() {
   return PROJECTS_DATA.map((project) => ({ slug: project.slug }));
@@ -20,9 +21,9 @@ async function ProjectDetailContent({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const project = getProjectBySlug(slug);
+  const project = await fetchProjectBySlug(slug);
 
-  if (!project) {
+  if (!project || project.status === "draft") {
     notFound();
   }
 
@@ -165,11 +166,49 @@ async function ProjectDetailContent({
                 ))}
               </ul>
 
-              <p className="rounded-2xl bg-[#F6F7F9] p-5 text-sm leading-relaxed text-slate-700">
-                {project.closingNote}
-              </p>
+              {project.closingNote && (
+                <p className="rounded-2xl bg-[#F6F7F9] p-5 text-sm leading-relaxed text-slate-700">
+                  {project.closingNote}
+                </p>
+              )}
+
+              {project.content && project.content.trim().length > 0 && (
+                <div
+                  className="dnc-prose border-t border-dashed border-slate-200 pt-6"
+                  dangerouslySetInnerHTML={{ __html: project.content }}
+                />
+              )}
             </div>
           </div>
+
+          {/* Optional Bento Showcase Gallery */}
+          {project.gallery && project.gallery.length > 0 && (
+            <div className="mt-14 border-t border-dashed border-slate-200 pt-10">
+              <p className="text-[11px] font-semibold tracking-[0.14em] text-[#DC4A20] uppercase">
+                Project Gallery
+              </p>
+              <div className="mt-5 grid grid-cols-1 gap-5 sm:grid-cols-2">
+                {project.gallery.map((imgUrl, idx) => (
+                  <div
+                    key={`${imgUrl}-${idx}`}
+                    className={`relative overflow-hidden rounded-2xl border-4 border-[#141619] bg-[#141619] shadow-[0_18px_40px_rgba(15,23,42,0.12)] ${
+                      idx === 0 && project.gallery!.length % 2 === 1
+                        ? "aspect-[16/9] sm:col-span-2"
+                        : "aspect-[16/10]"
+                    }`}
+                  >
+                    <Image
+                      src={imgUrl}
+                      alt={`${project.title} showcase ${idx + 1}`}
+                      fill
+                      sizes="(max-width: 768px) 100vw, 50vw"
+                      className="object-cover"
+                    />
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
         </div>
       </section>
     </>

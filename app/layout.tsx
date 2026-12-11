@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Caveat, Inter } from "next/font/google";
 import "./globals.css";
 import PageLoader from "./components/PageLoader";
+import { AuthProvider } from "./components/AuthProvider";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -34,8 +35,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         suppressHydrationWarning
         className="min-h-full flex flex-col font-sans"
       >
-        <PageLoader />
-        {children}
+        <AuthProvider>
+          <PageLoader />
+          {children}
+        </AuthProvider>
       </body>
     </html>
   );

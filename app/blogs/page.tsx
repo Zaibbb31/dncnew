@@ -8,10 +8,72 @@ import BlurText from "../components/BlurText";
 import Footer from "../components/Footer";
 import BlogsHero from "../components/BlogsHero";
 import { BLOG_ARTICLES } from "../lib/blogs";
+import { fetchPublishedBlogs, type FullBlogArticle } from "../lib/blogs-service";
 
 export default function BlogsPage() {
   const whiteSheetRef = useRef<HTMLElement>(null);
   const [isLightBg, setIsLightBg] = useState(false);
+<<<<<<< HEAD
+=======
+  const [stampSpin, setStampSpin] = useState(0);
+  const [noteOpen, setNoteOpen] = useState(false);
+  const [articles, setArticles] = useState<FullBlogArticle[]>(BLOG_ARTICLES);
+
+  useEffect(() => {
+    let active = true;
+    fetchPublishedBlogs().then((live) => {
+      if (active && live.length > 0) setArticles(live);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const rawMouseX = useMotionValue(0);
+  const rawMouseY = useMotionValue(0);
+  const smoothX = useSpring(rawMouseX, { stiffness: 110, damping: 20 });
+  const smoothY = useSpring(rawMouseY, { stiffness: 110, damping: 20 });
+
+  const stampX = useTransform(smoothX, [-1, 1], [-24, 24]);
+  const stampY = useTransform(smoothY, [-1, 1], [-18, 18]);
+  const noteX = useTransform(smoothX, [-1, 1], [24, -24]);
+  const noteY = useTransform(smoothY, [-1, 1], [18, -18]);
+  const copyX = useTransform(smoothX, [-1, 1], [-7, 7]);
+  const copyY = useTransform(smoothY, [-1, 1], [-5, 5]);
+  const pillLeftX = useTransform(smoothX, [-1, 1], [16, -16]);
+  const pillLeftY = useTransform(smoothY, [-1, 1], [-12, 12]);
+  const pillRightX = useTransform(smoothX, [-1, 1], [-16, 16]);
+  const pillRightY = useTransform(smoothY, [-1, 1], [12, -12]);
+
+  const handleHeroPointerMove = (e: ReactPointerEvent<HTMLElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const nx = ((e.clientX - rect.left) / Math.max(1, rect.width)) * 2 - 1;
+    const ny = ((e.clientY - rect.top) / Math.max(1, rect.height)) * 2 - 1;
+    rawMouseX.set(nx);
+    rawMouseY.set(ny);
+  };
+
+  const handleHeroPointerLeave = () => {
+    rawMouseX.set(0);
+    rawMouseY.set(0);
+  };
+
+  useEffect(() => {
+    const onScroll = () => {
+      if (!heroRef.current) return;
+      const rect = heroRef.current.getBoundingClientRect();
+      setIsLightBg(rect.bottom <= 88);
+    };
+
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
+  }, []);
+>>>>>>> 89c305e (created the admin panel leads project and blogs with crud operation)
 
   return (
     <main id="top" className="min-h-screen w-full bg-white text-slate-950">
@@ -31,7 +93,11 @@ export default function BlogsPage() {
       >
         <div className="mx-auto w-full max-w-[1280px]">
           <div className="grid grid-cols-1 gap-8 md:grid-cols-3 md:gap-7">
+<<<<<<< HEAD
             {BLOG_ARTICLES.map((post, idx) => (
+=======
+            {articles.map((post) => (
+>>>>>>> 89c305e (created the admin panel leads project and blogs with crud operation)
               <article key={post.slug} className="group flex flex-col">
                 <Link
                   href={`/blogs/${post.slug}`}

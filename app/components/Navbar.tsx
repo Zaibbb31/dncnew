@@ -35,6 +35,12 @@ export default function Navbar({
 }: NavbarProps) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [chatOpen, setChatOpen] = useState(false);
+  const [chatName, setChatName] = useState("");
+  const [chatEmail, setChatEmail] = useState("");
+  const [chatMessage, setChatMessage] = useState("");
+  const [chatHoneypot, setChatHoneypot] = useState("");
+  const [chatSubmitting, setChatSubmitting] = useState(false);
+  const [chatError, setChatError] = useState("");
   const [submitted, setSubmitted] = useState(false);
   const [currentTime, setCurrentTime] = useState("");
 
@@ -306,34 +312,87 @@ export default function Navbar({
             ) : (
               <form
                 className="mt-5 flex flex-col gap-3"
-                onSubmit={(e) => {
+                onSubmit={async (e) => {
                   e.preventDefault();
-                  setSubmitted(true);
+                  if (chatSubmitting) return;
+                  setChatSubmitting(true);
+                  setChatError("");
+                  try {
+                    const res = await fetch("/api/contact", {
+                      method: "POST",
+                      headers: { "Content-Type": "application/json" },
+                      body: JSON.stringify({
+                        name: chatName,
+                        email: chatEmail,
+                        notes: chatMessage,
+                        topics: ["Quick Chat"],
+                        source: "navbar-modal",
+                        website_hp: chatHoneypot,
+                      }),
+                    });
+                    const data = await res.json();
+                    if (!res.ok) {
+                      throw new Error(data.error || "Could not send message.");
+                    }
+                    setSubmitted(true);
+                    setChatName("");
+                    setChatEmail("");
+                    setChatMessage("");
+                  } catch (err) {
+                    setChatError(
+                      err instanceof Error
+                        ? err.message
+                        : "Something went wrong. Please try again."
+                    );
+                  } finally {
+                    setChatSubmitting(false);
+                  }
                 }}
               >
                 <input
                   type="text"
+                  tabIndex={-1}
+                  autoComplete="off"
+                  value={chatHoneypot}
+                  onChange={(e) => setChatHoneypot(e.target.value)}
+                  aria-hidden="true"
+                  className="hidden"
+                />
+                <input
+                  type="text"
                   required
+                  value={chatName}
+                  onChange={(e) => setChatName(e.target.value)}
                   placeholder="What should we call you?"
                   className="w-full rounded-xl border border-white/15 bg-white/5 px-3.5 py-2.5 text-sm text-white placeholder:text-white/40 focus:border-white/50 focus:outline-none"
                 />
                 <input
                   type="email"
                   required
+                  value={chatEmail}
+                  onChange={(e) => setChatEmail(e.target.value)}
                   placeholder="Your best email"
                   className="w-full rounded-xl border border-white/15 bg-white/5 px-3.5 py-2.5 text-sm text-white placeholder:text-white/40 focus:border-white/50 focus:outline-none"
                 />
                 <textarea
                   rows={3}
                   required
+                  value={chatMessage}
+                  onChange={(e) => setChatMessage(e.target.value)}
                   placeholder="Tell us the story you want to build..."
                   className="w-full rounded-xl border border-white/15 bg-white/5 px-3.5 py-2.5 text-sm text-white placeholder:text-white/40 focus:border-white/50 focus:outline-none"
                 />
+                {chatError && (
+                  <p className="rounded-lg border border-red-500/30 bg-red-500/15 px-3 py-2 text-xs text-red-200">
+                    {chatError}
+                  </p>
+                )}
                 <button
                   type="submit"
-                  className="mt-1 inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl bg-white px-5 py-2.5 text-xs font-semibold tracking-[0.04em] text-slate-950 uppercase transition hover:bg-white/90"
+                  disabled={chatSubmitting}
+                  className="mt-1 inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl bg-white px-5 py-2.5 text-xs font-semibold tracking-[0.04em] text-slate-950 uppercase transition hover:bg-white/90 disabled:opacity-60"
                 >
-                  <span>Send it over</span>
+                  <span>{chatSubmitting ? "Sending..." : "Send it over"}</span>
                   <HugeiconsIcon icon={ArrowRight02Icon} size={15} />
                 </button>
               </form>

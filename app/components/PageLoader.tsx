@@ -1,13 +1,20 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
 import Image from "next/image";
 
 export default function PageLoader() {
+  const pathname = usePathname();
+  const isAdmin = pathname?.startsWith("/admin");
   const [fading, setFading] = useState(false);
-  const [visible, setVisible] = useState(true);
+  const [visible, setVisible] = useState(!isAdmin);
 
   useEffect(() => {
+    if (isAdmin) {
+      setVisible(false);
+      return;
+    }
     let minTimer = 0;
     let hideTimer = 0;
 
@@ -22,9 +29,9 @@ export default function PageLoader() {
       window.clearTimeout(minTimer);
       window.clearTimeout(hideTimer);
     };
-  }, []);
+  }, [isAdmin]);
 
-  if (!visible) return null;
+  if (isAdmin || !visible) return null;
 
   return (
     <div

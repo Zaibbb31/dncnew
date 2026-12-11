@@ -1,15 +1,28 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { ArrowRight02Icon } from "@hugeicons/core-free-icons";
 import BlurText from "./BlurText";
 import { BLOG_ARTICLES } from "../lib/blogs";
-
-const FEATURED_POSTS = BLOG_ARTICLES.slice(0, 3);
+import { fetchPublishedBlogs, type FullBlogArticle } from "../lib/blogs-service";
 
 export default function BlogsSection() {
+  const [featuredPosts, setFeaturedPosts] = useState<FullBlogArticle[]>(
+    BLOG_ARTICLES.slice(0, 3)
+  );
+
+  useEffect(() => {
+    let active = true;
+    fetchPublishedBlogs().then((live) => {
+      if (active && live.length > 0) setFeaturedPosts(live.slice(0, 3));
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
   return (
     <section
       id="insights"
@@ -70,7 +83,7 @@ export default function BlogsSection() {
 
         {/* 3-Column Blog Grid */}
         <div className="grid grid-cols-1 gap-8 md:grid-cols-3 md:gap-7">
-          {FEATURED_POSTS.map((post) => (
+          {featuredPosts.map((post) => (
             <article key={post.slug} className="group flex flex-col">
               <Link
                 href={`/blogs/${post.slug}`}
