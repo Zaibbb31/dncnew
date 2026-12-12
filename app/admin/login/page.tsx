@@ -38,9 +38,44 @@ export default function AdminLoginPage() {
     try {
       await signInWithEmailAndPassword(auth, email.trim(), password);
       router.replace("/admin/leads");
-    } catch (err) {
+    } catch (err: unknown) {
       console.error("Admin login error:", err);
-      setError("Invalid email or password. Please verify your studio credentials.");
+      const code =
+        typeof err === "object" && err !== null && "code" in err
+          ? String((err as { code?: unknown }).code ?? "")
+          : "";
+
+      if (code === "auth/api-key-not-valid.-please-pass-a-valid-api-key." || code === "auth/invalid-api-key") {
+        setError(
+          "Firebase is not configured on this deployment. Add NEXT_PUBLIC_FIREBASE_* environment variables in Vercel and redeploy."
+        );
+      } else if (code === "auth/operation-not-allowed") {
+        setError(
+          "Email/Password sign-in is disabled in Firebase Console. Enable it under Authentication → Sign-in method."
+        );
+      } else if (code === "auth/unauthorized-domain") {
+        setError(
+          "This domain is not authorized in Firebase. Add it under Authentication → Settings → Authorized domains."
+        );
+      } else if (
+        code === "auth/invalid-credential" ||
+        code === "auth/wrong-password" ||
+        code === "auth/user-not-found"
+      ) {
+        setError(
+          "Invalid email or password. Make sure this user exists under Firebase Authentication → Users."
+        );
+      } else if (code === "auth/too-many-requests") {
+        setError(
+          "Too many failed attempts. Wait a minute or reset the password in Firebase Console."
+        );
+      } else {
+        setError(
+          code
+            ? `Sign-in failed (${code}). Check browser console for details.`
+            : "Sign-in failed. Please verify your Firebase configuration and credentials."
+        );
+      }
     } finally {
       setSubmitting(false);
     }
